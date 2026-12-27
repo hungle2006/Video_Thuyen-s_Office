@@ -55,6 +55,23 @@ admin-wide installs; for the portable Cloud SDK, put its bin folder on PATH
 for the specific worker process only. The owner authorizes Google sign-in.
 Cloud ticks remain disabled unless the isolated acceptance run is approved.
 
+To start the authenticated local UI from a Windows PowerShell terminal in
+the repository (without committing or persisting tokens):
+
+```powershell
+$env:MCP_TOKEN = node -p "require('node:crypto').randomBytes(32).toString('hex')"
+$env:OWNER_TOKEN = node -p "require('node:crypto').randomBytes(32).toString('hex')"
+npm.cmd run preflight
+# Read the owner token only in your own terminal, never send it to the agent.
+Write-Host $env:OWNER_TOKEN
+npm.cmd start
+```
+
+Open `http://127.0.0.1:3000/v3` and enter the owner token in the owner
+console. The separate MCP token should only be configured in a trusted local
+MCP client. Stop with Ctrl+C; tokens are session-scoped. Do not expose this
+localhost server to the Internet or proxy it to ChatGPT.
+
 ## Production operator retry
 
 When a job is dead, the owner can use the console retry button or send

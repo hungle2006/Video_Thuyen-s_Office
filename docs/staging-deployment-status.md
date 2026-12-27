@@ -1,3 +1,32 @@
+# V3.4 staging and local release receipt — 2026-12-27
+
+## Verified in V3.4
+
+- [Pull request #4](https://github.com/hungle2006/Video_Thuyen-s_Office/pull/4)
+  was squash-merged into `main` at `6333a5ade73f3f1d781bde6db406857e2815a985`.
+- [GitHub Actions CI](https://github.com/hungle2006/Video_Thuyen-s_Office/actions/runs/52122477896)
+  completed successfully, including its separate actual local Firestore
+  emulator acceptance step.
+- Local Linux and Windows preflight, syntax and Node test runs succeeded
+  (31 passes, 0 failures, three emulator-only skips in the ordinary test run).
+  Windows ran the real FFmpeg/FFprobe 9.1 media integration, not a stub.
+  The Windows checkout was switched to the merged `main`.
+- The five tested cloud gateway modules were uploaded to the existing
+  staging Worker. The deployed version was verified at 100%; both workers.dev
+  and preview URLs were verified disabled. Plain-text staging project and
+  resource bindings were preserved, with no new public route or credential.
+- No new paid inference or publication was enabled.
+
+## Still gated
+
+Desktop access is now available and the SDK installation was initiated,
+but Google Cloud identity and OAuth consent still require authorized setup.
+Hosted Firestore, Queue, R2 and the live ChatGPT connector have not been
+proven end to end. The local 23-tool path remains the supported path.
+Refer to the existing runbook and conditions below.
+
+---
+
 # V3.3 staging deployment receipt — 2026-12-27
 
 This is a point-in-time record, **not** a production readiness or live connector claim.
