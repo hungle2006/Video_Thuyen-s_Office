@@ -121,7 +121,7 @@ function publicSession(s){return {id:s.id,projectId:s.projectId,bytes:s.bytes,mi
 export function createPrivateUploadService({transport,repository,authorize,verifyMedia,now=()=>Date.now()}){
  requireThat(transport&&repository&&typeof authorize==='function'&&typeof verifyMedia==='function','r2_configuration_invalid',500);
  const validId=id=>requireThat(typeof id==='string'&&UUID.test(id),'invalid_id');
- const access=async(actor,project,permission)=>{validId(actor);validId(project);requireThat(await authorize({actorId:actor,projectId:project,permission}),'project_access_denied',403);};
+ const access=async(actor,project,permission)=>{requireThat(typeof actor==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(actor),'invalid_id');validId(project);requireThat(await authorize({actorId:actor,projectId:project,permission}),'project_access_denied',403);};
  const load=async(actor,project,id)=>{validId(id);return sameSession(await repository.get({actorId:actor,projectId:project,id}),actor,project,id);};
  const ttl=s=>{const n=Math.floor((Date.parse(s.expiresAt)-now())/1000);requireThat(n>0,'upload_expired',409);return Math.min(URL_TTL,n);};
  async function getUpload(actor,project,id){await access(actor,project,'write');return publicSession(await load(actor,project,id));}

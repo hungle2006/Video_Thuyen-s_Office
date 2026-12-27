@@ -1,108 +1,84 @@
-# Cloud V3 staging: acceptance gates and operating procedure
+# Firebase Spark staging: acceptance gates
 
-This branch adds real implementation building blocks, **not a live cloud
-deployment**. Local cumulative acceptance: `npm ci --prefix tools/sql-test
-&& npm test` (27 tests, including 4 PostgreSQL suites/tests). Existing local Node/FFmpeg V3.1 remains the default. Never use
-an unrelated database, bucket, Worker or queue to make a staging test pass.
-Never publish private media or expose a server credential to a browser/agent.
+V3.3 replaces the Supabase cloud candidate with Firebase Firestore Native.
+Local Node/FFmpeg V3.1 and 23-tool MCP are still the default. New cloud
+modules implement two read tools and narrowly scoped worker/storage
+foundations, not full remote production parity. No production content or
+paid AI jobs are enabled.
 
-## Scope and transport
+## Resource and access requirements
 
-- PostgreSQL migration under `supabase/migrations/`, tenant RLS and restricted
-  service-role procedures. Run actual PGlite PostgreSQL tests before staging;
-  PGlite is a local engine, not hosted Supabase or PostgREST verification.
-  The integrated test sends actual application adapter arguments to the local
-  SQL procedures through a synthetic PostgREST boundary and processes a
-  real SHA-256 fixture; no network provider is credited as live.
-- `src/cloud/worker.js`: stateless HTTPS MCP protected-resource gateway,
-  cryptographic token checks, **two read-only tools**. Requires a real OAuth
-  authorization server/client supporting the required resource audience.
-  `docs/cloud-oauth-gateway.md` specifies the configuration and live checks.
-- `src/cloud/r2.js`: bounded private S3/R2 upload transport and verification
-  service; use dedicated narrow data-plane credentials and database
-  reservations. No public bucket or arbitrary key.
-- `src/cloud/queue.js`: Cloudflare Queue REST push/pull and durable outbox
-  dispatch; SQL lease fencing is authoritative. Only job/project UUIDs and
-  input SHA-256 go into messages. A worker never acknowledges before a durable
-  completion or failure transition (including transactional retry outbox).
-  A timed-out or fenced-off worker cannot publish its completion receipt.
-- `src/cloud/verify-asset.js`: first bounded job implementation rehashes
-  a previously verified private asset, cross-checking project/asset/ETag/length/
-  MIME/digest. It does NOT run FFmpeg, voice transcription, paid model requests,
-  arbitrary commands, or publication. Local full video assembly remains in
-  existing V3.1; do not advertise remote parity.
-- `src/cloud/worker-cli.js`: explicit one-tick invocation, disabled by default.
-  Use external scheduling only after deployment approval and measured quotas.
-  No background daemon, auto-poll, provider billing, or CI network calls.
+1. Confirm a dedicated Firebase staging project, Spark (no billing linked),
+   default Firestore Standard Native database, production-mode deny-all until
+   acceptance. Verify project ID/region/number from authorized console.
+   Do not create an extra Firestore DB or enable Cloud Functions/Blaze.
+   Spark quotas: 1 GiB stored, 50,000 reads/day, 20,000 writes/day,
+   20,000 deletes/day and 10 GiB outbound/month on the eligible database.
+   Check account-specific actual usage; no billing link.
+2. Keep Cloudflare R2 bucket Standard, private, public dev domain off and
+   no custom domain. Verify current account-wide free allowance (10 GB-month,
+   1M Class A, 10M Class B) before synthetic transfers; shared free-tier is
+   not a hard cap. No production media. Keep dedicated Queue + DLQ empty
+   until authorized test. Use bounded HTTP pull and retries.
+3. Review `firestore.rules`, `firestore.indexes.json` and actual local
+   emulator results before deploying rules/indexes to explicitly selected
+   staging. Prepare only synthetic fixtures with exact project memberships.
+   Delete nothing from unrelated existing products.
+4. Cloudflare gateway must have a **keyless read-only** federated GCP
+   credential binding with exact deployed Worker subject. Follow
+   [OAuth gateway](cloud-oauth-gateway.md) and
+   [keyless identity setup](firestore-keyless-identity.md). Keep public
+   routes off until GCP IAM and real token verification pass. No Firebase
+   ID token substitution. Actual authorization server must issue MCP
+   resource-bound RFC9068 access token. Owner completes ChatGPT consent.
+5. CPU worker is external, disabled by default, with dedicated least-
+   privilege service account impersonation on an authorized host. Use
+   strict project-scoped credential, narrow IAM and Cloudflare R2/Queue
+   secrets via host secret store only. No static service account keys,
+   browser secret distribution or automatic paid provider work.
 
-## Prerequisites (owner action / live resource access)
+## Tests / explicit commands
 
-1. Choose an **isolated authorized Supabase staging project**. Confirm the
-   organization's project availability and costs, the Data API route, and
-   connection permission. Use existing project only with explicit owner
-   identification and approval; otherwise obtain a dedicated project within a
-   confirmed free allowance. Apply migration only there, then inspect RLS,
-   exact role grants, RPC restrictions, advisors, and database history.
-   Do not blindly migrate application JSON/media; dry-run and compare counts,
-   checksum, version, lineage and approval receipts first.
-2. Identify the authorized Cloudflare account and verify current billing plan,
-   account-wide usage and limits. Queue free allowance is shared across an
-   account, and R2 is usage-metered; a free tier is NOT a spending cap. Do not
-   activate paid subscription or upload real media during staging. Create a
-   new dedicated test bucket only after verifying allocation; keep R2 public
-   dev mode and custom domains disabled. Use restricted credentials. Add
-   lifecycle abort of incomplete multipart uploads and explicit reconciliation
-   of reserved orphan objects. Do not expire accepted media.
-3. Create a dedicated Queue and dead-letter Queue; configure the queue HTTP
-   pull consumer on the dashboard/API with bounded retries and retry delay
-   (never change unrelated consumer configurations). Use scoped account Queue
-   read+write credentials, not a global API key.
-4. Configure a dedicated compatible OAuth server, real client registration,
-   HTTPS canonical MCP URL and signing keys. Map verified issuer/subject to
-   exact Supabase user, project membership and read role through an
-   administrative workflow, never self-declared in requests. Deploy the
-   read-only Worker to staging only, with secrets and redacted logs. Confirm
-   protected-resource metadata, invalid token response, valid signed token,
-   project membership and revoked/deactivated actor behavior.
-5. Register the actual staging URL in ChatGPT custom connector settings,
-   complete OAuth consent as the owner, perform discovery and read-only calls,
-   record sanitized result counts for synthetic data and test nonmember
-   denial. Do not use the Windows Pulse Tunnel as a substitute for cloud
-   OAuth acceptance or claim a mock token counts as actual user login.
+```
+npm ci --prefix tools/firestore-test
+npm test
+CI=true tools/firestore-test/node_modules/.bin/firebase emulators:exec --only firestore --project demo-thuyen-office --config firebase.json "THUYEN_FIRESTORE_EMULATOR_URL=http://127.0.0.1:8787 node --test --test-concurrency=1 tools/firestore-test/rules.test.mjs test/*.emulator.test.js"
+```
 
-## Explicitly run one tick
+The Emulator Suite uses local synthetic demo IDs, not hosted Firebase.
+Pinned Firebase CLI 15.40.0 and emulator v1.22.0 use Java 21; newer CLI
+requires Java 25. npm installs are development-only. The CI gate runs the
+emulator tests explicitly; default application tests work without emulator
+and skip emulator-only test cases. No hosted credentials required.
 
-With all prerequisites independently checked and synthetic data queued:
+Queue worker one-tick command (after actual staging authorization):
 ```
 THUYEN_CLOUD_TICK=enabled node src/cloud/worker-cli.js dispatch
 THUYEN_CLOUD_TICK=enabled node src/cloud/worker-cli.js consume
 ```
-
-Set required variables as **host secrets**, not committed config.
-Dispatch processes at most four outbox entries; consume pulls at most one
-message. Acknowledge exact provider receipt counters; ambiguous network
-errors remain recoverable via outbox and queue leases. Set up a separate
-operational budget for scheduling; a free-tier allowance alone does not
-guarantee zero spend. Queue distribution tests must include duplicate
-delivery, database completion with failed queue acknowledgement, expired lease,
-dead-letter and outbox recovery across worker restart.
+Dispatch max four outbox entries; consume max one message. An admin
+configures a dedicated approved gcloud impersonation principal and targeted
+service account, with no account key. One tick prints counts/status only.
+No scheduled polling by default.
 
 ## Definition of live acceptance
 
-- SQL migrations applied in authorized staging; actual PostgREST positive/
-  negative tenant tests and advisors, no unexpected grants.
-- Private R2 authenticated transfer of only synthetic fixture, byte and digest
-  evidence, negative cross-project/multipart/tamper tests, public URL denied.
-- Cloudflare Queue real send/pull/fenced completion/duplicate and retry
-  receipts; no lingering jobs or provider work.
-- Real ChatGPT connector registration and live OAuth read calls to HTTPS
-  resource. User approval before broader tool scopes and production rollout.
-- No real film content or paid service until budget explicitly approved. Cost
-  ledger reservation/settlement and orphan recovery/cleanup are not implemented;
-  do not enable provider generation, live upload routes or real media handling.
+- Deploy staging rules and index, actual Firebase Auth member/nonmember
+  tenant tests; verify immutable approval and disabled role revocation.
+- Verify keyless gateway Firestore viewer cannot write. Exercise exact MCP
+  audience and read tools through real OAuth server and ChatGPT registration.
+- Private R2 authenticated synthetic-only uploads with bytes/hash, replay,
+  tenant, storage quota and public denial receipts. Actual hostile-media
+  isolation and orphan reconciliation required before opening upload routes.
+- Real Cloudflare Queue synthetic send/pull, persisted Firestore completion,
+  duplicate/expired lease/retry/DLQ receipts. Stop and settle all tests.
+- Review costs and actual usage after tests, owner approval before any
+  broader remote tool set, real assets or production migration. Cost-ledger
+  provider reserve/settlement and safe orphan cleanup remain outstanding.
 
-Verified official references: [Queue pull consumers](https://developers.cloudflare.com/queues/configuration/pull-consumers/),
-[Queues free plan](https://developers.cloudflare.com/changelog/post/2026-02-04-queues-free-plan/),
-[R2 pricing](https://developers.cloudflare.com/r2/pricing/),
-[Supabase RLS](https://supabase.com/docs/guides/database/postgres/row-level-security),
-[MCP authorization](https://modelcontextprotocol.io/specification/2025-11-25/basic/authorization).
+Official references: [Firebase Spark pricing](https://firebase.google.com/docs/projects/billing/firebase-pricing-plans),
+[Firestore quotas](https://firebase.google.com/docs/firestore/quotas),
+[Firestore REST](https://firebase.google.com/docs/firestore/use-rest-api),
+[Firestore Rules emulator](https://firebase.google.com/docs/firestore/security/test-rules-emulator),
+[Cloudflare GCP keyless federation](https://developers.cloudflare.com/workers/configuration/federated-credentials/google-cloud/),
+[Cloudflare R2 pricing](https://developers.cloudflare.com/r2/pricing/).

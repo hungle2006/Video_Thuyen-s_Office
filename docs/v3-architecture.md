@@ -9,7 +9,7 @@ flowchart TB
  DASH --> GW
  BUILD[Spec Kit / build memory] -. CI .-> GW
  GW -. tracing .-> OBS[Langfuse / OTel target]
- GW <--> DB[(Supabase target)]
+ GW <--> DB[(Firestore Spark target)]
  GW <--> R2[(R2 target)]
  GW --> Q[Queue / Workflows target]
  GW --> MEM[Temporal memory / Graphiti target]
@@ -41,7 +41,7 @@ Cost ledger: integer credits and USD micros, separate caps, idempotent keys, no 
 |---|---|
 | Cloudflare Worker MCP + OAuth | Not deployed. Use official SDK, HTTPS, OAuth protected-resource metadata, issuer/audience/scopes and per-project authorization. Do not expose local MVP publicly. |
 | Workflows / Queues | Local durable queue now; cloud needs unique job key, lease token, heartbeat, bounded retry, DLQ, outbox, ack only after durable transaction; no stale lease writes. Approval must bind exact immutable version. |
-| Supabase | Local JSON now; Postgres migration needs transactional budget reservation and RLS on every tenant table. |
+| Firebase Firestore | V3.3 rules, transactional queue/upload repository, OAuth read adapter implemented and emulator-tested. Actual hosted rule/index/IAM validation and budget reservation pending. |
 | R2 multipart | Local upload capped 150 MiB. Future presigned PUT/multipart scoped to object key, expiry, byte limits, MIME verification, checksum completion and orphan cleanup. Presigned URLs are bearer capabilities. Free egress is not unlimited free storage/operations. |
 | Graphiti / OpenMemory | Timestamped append-only local notes; graph optional after actual need. No temporal inference or license verification. |
 | Langfuse | Local audit events now, no telemetry export. Never log tokens/raw media/signed URLs. Observability is not a hard budget guard; calls must reserve cost atomically. |
@@ -49,7 +49,7 @@ Cost ledger: integer credits and USD micros, separate caps, idempotent keys, no 
 | Veo/Kling/Runway/Seedance/Wan/VACE | External manual handoff only. No connector or GPU worker running. |
 | WhisperX/PySceneDetect/SyncNet/IQA/LatentSync | Not implemented. FFprobe/keyframes provide evidence, not proof of lip-sync or visual quality. |
 | Remotion/OTIO | Not installed. Current worker is simple assembly; graphics, dialogue, separate tracks, two-pass loudness normalization and reframing are later jobs. Stream copy cannot implement filters or normalization. |
-| Vercel dashboard | Local console at /v3; remote requires OAuth/RLS/storage. |
+| Vercel dashboard | Local console at /v3; remote requires OAuth/Firestore rules/storage. |
 | Final publish | Export only; no automatic TikTok post. |
 
 Protocol references:
@@ -62,4 +62,4 @@ Protocol references:
 npm test with Node 20+ and FFmpeg/FFprobe on PATH. Generates real one-second MP4 and JPEG; no paid provider. Verifies unauthorized calls, origin rejection, MCP discovery, image-first gate, ledger idempotency/overspend rejection, real upload/probe/keyframes, reviewed-version approval, assembly and invalidation after new version.
 
 ## V3.1 local scope
-Read [verified audit and tool inventory](v3-audit.md) for current behavior, [engineering governance](engineering-governance.md) for ADRs, and [cloud data-model/deployment gates](cloud-data-model.md). Legacy APIs require owner authentication when V3 is configured. Approved package snapshots, project-scoped token capabilities, versioned characters, media integrity and local quotas are implemented. Cloud integrations in the target diagram remain targets, not runtime services.
+Read [verified audit and tool inventory](v3-audit.md) for current behavior, [engineering governance](engineering-governance.md) for ADRs, and [cloud data-model/deployment gates](cloud-data-model.md). Legacy APIs require owner authentication when V3 is configured. Approved package snapshots, project-scoped token capabilities, versioned characters, media integrity and local quotas are implemented. V3.3 adds Firestore, keyless OAuth resource gateway, private R2 and queue modules; see [current staging runbook](cloud-staging-runbook.md). Cloud live connector, IAM binding and production media actions remain gated.

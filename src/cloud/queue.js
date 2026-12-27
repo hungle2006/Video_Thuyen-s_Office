@@ -74,35 +74,7 @@ export function createQueueTransport({accountId, queueId, token, fetchImpl=fetch
   });
 }
 
-/** RPC service key is server-side only. Must never be handed to OAuth clients.
- * No arbitrary procedure names or host supplied by a queue message.
- */
-export function createQueueStore({supabaseUrl,serviceKey,fetchImpl=fetch}) {
-  let url;
-  try { url=new URL(supabaseUrl); } catch { throw cleanError('db_configuration_invalid'); }
-  if(url.protocol!=='https:'||!/^([a-z0-9]+)\.supabase\.co$/.test(url.hostname)||url.username||url.password||url.port||url.pathname!=='/'||url.search||url.hash
-     ||typeof serviceKey!=='string'||!/^sb_secret_[A-Za-z0-9_-]+$/.test(serviceKey)) throw cleanError('db_configuration_invalid');
-  async function rpc(name,args) {
-    try {
-      const res=await fetchImpl(new URL('/rest/v1/rpc/'+name,url),{
-        method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),
-        headers:{apikey:serviceKey,'content-type':'application/json','Accept-Profile':'thuyen','Content-Profile':'thuyen'},body:JSON.stringify(args)
-      });
-      return await jsonResponse(res);
-    } catch { throw cleanError('db_rpc_failed'); }
-  }
-  const fields=m=>({p_job_id:m.job_id,p_project_id:m.project_id,p_input_sha256:m.input_sha256});
-  return Object.freeze({
-    claimOutbox:(id,limit,seconds)=>rpc('claim_outbox',{p_dispatcher:id,p_limit:limit,p_lease_seconds:seconds}),
-    ackOutbox:(row,id)=>rpc('ack_outbox',{p_id:row.id,p_dispatcher:id,p_fence:row.fence}),
-    claimJob:async(message,id,seconds)=>{const r=await rpc('claim_job',{...fields(message),p_worker_id:id,p_lease_seconds:seconds});if(Array.isArray(r)){if(r.length>1)throw cleanError('invalid_claim_result');return r[0]||null;}return r;},
-    state:message=>rpc('get_job_dispatch_state',fields(message)),
-    getJobAsset:(row,id,assetId)=>rpc('get_job_asset',{p_job_id:row.id,p_worker_id:id,p_fence:row.fence,p_asset_id:assetId}),
-    heartbeat:(row,id,seconds)=>rpc('heartbeat_job',{p_job_id:row.id,p_worker_id:id,p_fence:row.fence,p_lease_seconds:seconds}),
-    complete:(row,id,output)=>rpc('complete_job',{p_job_id:row.id,p_worker_id:id,p_fence:row.fence,p_output_sha256:output.sha256,p_result:output.result}),
-    fail:(row,id,retryable,code)=>rpc('fail_job',{p_job_id:row.id,p_worker_id:id,p_fence:row.fence,p_retryable:retryable,p_error_code:code})
-  });
-}
+export {createFirestoreQueueStore} from './firestore-jobs.js';
 
 export async function dispatchTick({store,queue,dispatcher,limit=4}) {
   if (typeof dispatcher!=='string'||!SAFE_WORKER.test(dispatcher)||!Number.isInteger(limit)||limit<1||limit>10) throw cleanError('dispatch_configuration_invalid');

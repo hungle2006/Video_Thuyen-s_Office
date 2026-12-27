@@ -1,36 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import {createQueueTransport,createQueueStore,dispatchTick,consumeTick} from '../src/cloud/queue.js';
+import {createQueueTransport,dispatchTick,consumeTick} from '../src/cloud/queue.js';
 const A='11111111-1111-4111-8111-111111111111', B='22222222-2222-4222-8222-222222222222',H='a'.repeat(64),OUT='b'.repeat(64);
 const msg={job_id:A,project_id:B,input_sha256:H};
 const row={id:A,project_id:B,input_sha256:H,fence:7,kind:'inspect'};
 const sendResult=(res,result)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify(result));};
 
-test('Cloudflare HTTP and Supabase RPC contracts; ack only after fenced commit',async t=>{
+test('Cloudflare HTTP queue contract; ack only after durable store transition',async t=>{
   const calls=[], deliveries=[msg,msg,{...msg,secret:'invalid'}]; let committed=false;
   const server=http.createServer(async(req,res)=>{
     let body='';for await(const c of req)body+=c;
     const input=JSON.parse(body);const path=req.url;
     calls.push({path,input});
-    if(path.startsWith('/rest/v1/rpc/')){
-      assert.equal(req.headers.apikey,'sb_secret_fixture_only');
-      assert.equal(req.headers.authorization,undefined);
-      assert.equal(req.headers['content-profile'],'thuyen');
-      const name=path.split('/').at(-1);
-      if(name==='claim_outbox')return sendResult(res,[{...msg,id:3,fence:2}]);
-      if(name==='ack_outbox')return sendResult(res,true);
-      if(name==='claim_job') {
-        assert.equal(input.p_project_id,B);assert.equal(input.p_input_sha256,H);
-        return sendResult(res,committed?[]:[row]);
-      }
-      if(name==='get_job_dispatch_state')return sendResult(res,'succeeded');
-      if(name==='complete_job'){
-        assert.equal(input.p_fence,7);assert.equal(input.p_output_sha256,OUT);
-        committed=true;return sendResult(res,true);
-      }
-      throw Error('unexpected RPC');
-    }
     assert.equal(req.headers.authorization,'Bearer test-queue-secret');
     if(path.endsWith('/messages'))return sendResult(res,{success:true,result:{}});
     if(path.endsWith('/pull'))return sendResult(res,{success:true,result:{messages:deliveries.length?[{body:deliveries.shift(),lease_id:'opaque'}]:[]}});
@@ -44,7 +26,13 @@ test('Cloudflare HTTP and Supabase RPC contracts; ack only after fenced commit',
   // Redirect only inside this fixture, transport itself hard-codes provider HTTPS.
   const mockHttps=async(url,options)=>fetch('http://127.0.0.1:'+server.address().port+new URL(url).pathname,options);
   const queue=createQueueTransport({accountId:'a'.repeat(32),queueId:'b'.repeat(32),token:'test-queue-secret',fetchImpl:mockHttps});
-  const store=createQueueStore({supabaseUrl:'https://sample.supabase.co',serviceKey:'sb_secret_fixture_only',fetchImpl:mockHttps});
+  const store={
+    claimOutbox:async()=>[{...msg,id:A,fence:2}],
+    ackOutbox:async()=>{calls.push({path:'/ack_outbox'});return true;},
+    claimJob:async()=>{calls.push({path:'/claim_job'});return committed?null:row;},
+    state:async()=>committed?'succeeded':'queued',
+    complete:async(r,w,output)=>{assert.equal(r.fence,7);assert.equal(output.sha256,OUT);calls.push({path:'/complete_job'});committed=true;return true;}
+  };
   assert.deepEqual(await dispatchTick({store,queue,dispatcher:'dispatch'}),{sent:1,pending:0});
   const run={store,queue,worker:'worker',handlers:{inspect:async()=>({sha256:OUT,result:{frames:1}})}};
   assert.equal((await consumeTick(run)).status,'completed');
@@ -68,7 +56,7 @@ test('outbox failed send retains pending; stale fencing, failure and no prematur
   assert.deepEqual(calls,[false,true]);
 });
 test('strict origin, message, response and error redaction',async()=>{
-  assert.throws(()=>createQueueStore({supabaseUrl:'https://bad.example',serviceKey:'secret'}),/db_configuration_invalid/);
+  assert.throws(()=>createFirestoreRest({projectId:'real-project',emulatorUrl:'http://127.0.0.1:8080'}),/firestore_emulator_configuration_invalid/);
   const queue=createQueueTransport({accountId:'a'.repeat(32),queueId:'b'.repeat(32),token:'test-secret',fetchImpl:async()=>new Response(JSON.stringify({success:false,errors:['test-secret']}),{status:200})});
   await assert.rejects(queue.publish({...msg,payload:'secret'}),/invalid_dispatch_message/);
   await assert.rejects(queue.publish(msg),e=>e.message==='queue_request_failed');
@@ -77,6 +65,7 @@ test('strict origin, message, response and error redaction',async()=>{
 });
 
 import {createAssetVerifier} from '../src/cloud/verify-asset.js';
+import {createFirestoreRest} from '../src/cloud/firestore.js';
 import {createHash} from 'node:crypto';
 test('real streamed asset hash evidence and tamper rejection, no public URL', async()=>{
   const data=Buffer.from('synthetic private test fixture (not a movie)');

@@ -1,0 +1,104 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+    function projectExists(pid) {
+      return exists(/databases/$(database)/documents/projects/$(pid));
+    }
+    function owner(pid) {
+      return signedIn() && projectExists(pid)
+        && get(/databases/$(database)/documents/projects/$(pid)).data.ownerId == request.auth.uid;
+    }
+    function member(pid) {
+      return signedIn() && projectExists(pid)
+        && exists(/databases/$(database)/documents/projects/$(pid)/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/projects/$(pid)/members/$(request.auth.uid)).data.role in ['editor', 'reviewer', 'reader']
+        && get(/databases/$(database)/documents/projects/$(pid)/members/$(request.auth.uid)).data.get('active', true) == true;
+    }
+    function participant(pid) {
+      return owner(pid) || member(pid);
+    }
+    function limited() {
+      return request.query.limit is int && request.query.limit > 0 && request.query.limit <= 100;
+    }
+    function approvedPackage(pid, packageId) {
+      return exists(/databases/$(database)/documents/projects/$(pid)/packages/$(packageId))
+        && get(/databases/$(database)/documents/projects/$(pid)/packages/$(packageId)).data.projectId == pid
+        && get(/databases/$(database)/documents/projects/$(pid)/packages/$(packageId)).data.sha256 == request.resource.data.packageSha256;
+    }
+    function validApproval(pid, approvalId) {
+      return request.resource.data.keys().hasAll(['projectId','packageId','packageSha256','approvedBy','approvedAt'])
+        && request.resource.data.keys().hasOnly(['projectId','packageId','packageSha256','approvedBy','approvedAt'])
+        && request.resource.data.projectId == pid
+        && request.resource.data.packageId == approvalId
+        && request.resource.data.approvedBy == request.auth.uid
+        && request.resource.data.approvedAt == request.time
+        && request.resource.data.packageSha256 is string
+        && request.resource.data.packageSha256.matches('^[0-9a-f]{64}$')
+        && approvedPackage(pid, approvalId);
+    }
+
+    // Top-level project enumeration is prohibited. Client looks up its bounded index.
+    match /projects/{pid} {
+      allow get: if participant(pid);
+      allow list, create, update, delete: if false;
+
+      match /members/{uid} {
+        // Members may inspect only their own role. Owner can review membership.
+        allow get: if owner(pid) || (participant(pid) && request.auth.uid == uid);
+        allow list: if owner(pid) && limited();
+        allow create, update, delete: if false;
+      }
+
+      // Explicit one-level allowlist: no recursive wildcards granting future sensitive collections.
+      match /{entity}/{entityId} {
+        allow get: if entity in [
+          'series','episodes','characters','characterRevisions','characterReferences',
+          'voiceProfiles','worldEvents','scripts','scriptVersions','storyboards',
+          'shots','shotVersions','packages','qualityReviews','revisionRequests',
+          'assets','learningMemory'
+        ] && participant(pid);
+        allow list: if entity in [
+          'series','episodes','characters','characterRevisions','characterReferences',
+          'voiceProfiles','worldEvents','scripts','scriptVersions','storyboards',
+          'shots','shotVersions','packages','qualityReviews','revisionRequests',
+          'assets','learningMemory'
+        ] && participant(pid) && limited();
+        allow create, update, delete: if false;
+      }
+
+      match /approvals/{approvalId} {
+        allow get: if participant(pid);
+        allow list: if participant(pid) && limited();
+        // Owner can create exactly one immutable approval for an immutable server package.
+        allow create: if owner(pid) && validApproval(pid, approvalId);
+        allow update, delete: if false;
+      }
+
+      match /costLedger/{entryId} {
+        allow get: if owner(pid);
+        allow list: if owner(pid) && limited();
+        allow create, update, delete: if false;
+      }
+      match /uploads/{sessionId} { allow read, write: if false; }
+      match /auditEvents/{eventId} { allow read, write: if false; }
+    }
+
+    match /users/{uid}/projectMemberships/{pid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list: if signedIn() && request.auth.uid == uid && limited();
+      allow create, update, delete: if false;
+    }
+
+    match /productionJobs/{jobId} { allow read, write: if false; }
+    match /jobOutbox/{id} { allow read, write: if false; }
+    match /jobIdempotency/{id} { allow read, write: if false; }
+    match /oauthIdentities/{identityId} { allow read, write: if false; }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
