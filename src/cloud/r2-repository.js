@@ -1,61 +1,134 @@
-/**
- * Private, service-side Supabase PostgREST adapter for the upload RPCs.
- * Never export the generic RPC function or place this key in an MCP/client
- * bundle. Caller identity is the verified server-side OAuth subject UUID.
- */
+/** Server-only Firestore transactional repository for private verified assets. */
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const UID=/^[A-Za-z0-9_-]{1,128}$/;
 const HASH=/^[0-9a-f]{64}$/;
 const ETAG=/^"[0-9a-f]{32}(-[0-9]+)?"$/i;
-const fail=(code,status=502)=>Object.assign(new Error(code),{code,status});
+const MIME=new Set(['image/jpeg','video/mp4']);
+const READ=new Set(['owner','editor','reviewer','reader']);
+const WRITE=new Set(['owner','editor']);
+const MiB=1024*1024,MAX=100*MiB,PART=5*MiB;
+const fail=(code,status=409)=>Object.assign(new Error(code),{code,status});
 const requireThat=(x,c,s)=>{if(!x)throw fail(c,s);};
-const unwrap=x=>Array.isArray(x)?(x.length===1?x[0]:x.length===0?null:undefined):x;
+const uuid=x=>typeof x==='string'&&UUID.test(x);
+const uid=x=>typeof x==='string'&&UID.test(x);
+const pathProject=p=>'projects/'+p;
+const pathUpload=(p,i)=>pathProject(p)+'/uploads/'+i;
+const pathAsset=(p,i)=>pathProject(p)+'/assets/'+i;
+const keyFor=(p,i)=>pathUpload(p,i);
+const int=x=>Number.isSafeInteger(x)&&x>=0;
+const identity=({actorId,projectId,id},needsId=true)=>requireThat(uid(actorId)&&uuid(projectId)&&(!needsId||uuid(id)),'r2_repository_invalid_identity',400);
+const uploadValid=s=>s&&uuid(s.id)&&uid(s.actorId)&&uuid(s.projectId)&&s.key===keyFor(s.projectId,s.id)&&int(s.bytes)&&s.bytes>0&&s.bytes<=MAX&&MIME.has(s.mime)&&typeof s.sha256==='string'&&HASH.test(s.sha256)&&int(s.expiresAtMs)&&int(s.version)&&s.version>=1&&(['reserved','uploading','verifying','verified','aborted'].includes(s.state))&&(s.mode==='single'?s.bytes<=10*MiB&&s.partSize===null:s.mode==='multipart'&&s.bytes>PART&&s.partSize===PART);
+const assetValid=a=>a&&uuid(a.id)&&uuid(a.projectId)&&a.key===keyFor(a.projectId,a.id)&&int(a.bytes)&&a.bytes>0&&a.bytes<=MAX&&MIME.has(a.mime)&&typeof a.sha256==='string'&&HASH.test(a.sha256)&&typeof a.etag==='string'&&ETAG.test(a.etag)&&a.state==='verified'&&int(a.verifiedAtMs);
+const viewSession=s=>s?{...s,expiresAt:new Date(s.expiresAtMs).toISOString()}:null;
+const viewAsset=a=>a?{...a,verifiedAt:new Date(a.verifiedAtMs).toISOString()}:null;
 
-export function createR2SupabaseRepository({supabaseUrl,secretKey,fetchImpl=fetch}){
- requireThat(typeof supabaseUrl==='string'&&/^https:\/\/[a-z0-9]{20}\.supabase\.co\/?$/.test(supabaseUrl)&&typeof secretKey==='string'&&/^sb_secret_[A-Za-z0-9_-]{16,}$/.test(secretKey),'r2_repository_configuration_invalid',500);
- const origin=supabaseUrl.replace(/\/$/,'');
- async function rpc(name,args){
-  let r;
-  try{r=await fetchImpl(origin+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:secretKey,'content-type':'application/json','content-profile':'thuyen','accept-profile':'thuyen',accept:'application/json'},body:JSON.stringify(args),redirect:'error',signal:AbortSignal.timeout(15000)});}
-  catch{throw fail('r2_repository_unavailable');}
-  if(!r.ok){await r.body?.cancel().catch(()=>{});throw fail(r.status===401||r.status===403?'r2_repository_access_denied':'r2_repository_rejected',r.status===401||r.status===403?403:409);}
-  let chunks=[],bytes=0;
-  try{
-   for await(const chunk of r.body||[]){bytes+=chunk.length;if(bytes>512*1024)throw fail('r2_repository_response_too_large');chunks.push(chunk);}
-   const x=unwrap(JSON.parse(Buffer.concat(chunks).toString('utf8')));requireThat(x!==undefined,'r2_repository_bad_response');return x;
-  }catch(e){await r.body?.cancel().catch(()=>{});throw fail(e?.code==='r2_repository_response_too_large'?e.code:'r2_repository_bad_response');}
+/** db: trusted server adapter with get and serializable transaction. Firestore
+ * transactions can retry; callbacks do no external I/O and all reads precede writes.
+ * Upload state, quota, and membership are checked inside the same transaction.
+ */
+export function createR2FirestoreRepository({db,now=()=>Date.now()}){
+ requireThat(db&&typeof db.get==='function'&&typeof db.transaction==='function'&&typeof now==='function','r2_repository_configuration_invalid',500);
+ async function role(tx,actorId,projectId){
+  const p=await tx.get(pathProject(projectId));
+  if(!p)return {p:null,role:null};
+  if(p.ownerId===actorId)return {p,role:'owner'};
+  const m=await tx.get(pathProject(projectId)+'/members/'+actorId);
+  // A membership record cannot invent another owner; only the root ownerId can.
+  return {p,role:(m?.active===undefined||m?.active===true)&&['editor','reviewer','reader'].includes(m?.role)?m.role:null};
  }
- const identity=({actorId,projectId,id})=>{
-  requireThat(UUID.test(actorId)&&UUID.test(projectId)&&(id===undefined||UUID.test(id)),'r2_repository_invalid_identity',400);
-  return {p_actor_id:actorId,p_project_id:projectId,...(id===undefined?{}:{p_session_id:id})};
- };
- const version=s=>{requireThat(Number.isSafeInteger(s.version)&&s.version>0,'r2_repository_invalid_version',400);return {...identity(s),p_expected_version:s.version};};
- function session(row){
-  if(!row?.id)return null;
-  const s={id:row.id,actorId:row.actor_id,projectId:row.project_id,key:row.staging_key,bytes:Number(row.byte_count),sha256:row.sha256,mime:row.mime_type,mode:row.mode,partSize:row.part_size===null?null:Number(row.part_size),uploadId:row.upload_id,state:row.state,version:row.version,expiresAt:row.expires_at};
-  requireThat(UUID.test(s.id)&&UUID.test(s.actorId)&&UUID.test(s.projectId)&&s.key==='projects/'+s.projectId+'/uploads/'+s.id&&Number.isSafeInteger(s.bytes)&&s.bytes>0&&HASH.test(s.sha256)&&Number.isSafeInteger(s.version)&&s.version>0&&Number.isFinite(Date.parse(s.expiresAt)),'r2_repository_bad_response');
-  return s;
+ function quota(p){
+  requireThat(int(p?.storageQuotaBytes)&&int(p?.storageReservedBytes)&&int(p?.storageUsedBytes)&&Number.isSafeInteger(p.storageReservedBytes+p.storageUsedBytes)&&p.storageReservedBytes+p.storageUsedBytes<=p.storageQuotaBytes,'r2_repository_quota_invalid',500);
  }
- function asset(row){
-  if(!row?.id)return null;
-  const a={id:row.id,projectId:row.project_id,key:row.object_key,bytes:Number(row.byte_count),sha256:row.sha256,mime:row.mime_type,etag:row.etag,state:'verified',verifiedAt:row.verified_at};
-  requireThat(UUID.test(a.id)&&UUID.test(a.projectId)&&a.key==='projects/'+a.projectId+'/uploads/'+a.id&&Number.isSafeInteger(a.bytes)&&a.bytes>0&&HASH.test(a.sha256)&&ETAG.test(a.etag)&&Number.isFinite(Date.parse(a.verifiedAt)),'r2_repository_bad_response');
-  return a;
+ function owned(row,s){
+  if(!row)return null;
+  requireThat(uploadValid(row),'r2_repository_bad_response',500);
+  return row.actorId===s.actorId&&row.projectId===s.projectId&&row.id===s.id?row:null;
+ }
+ async function run(fn){
+  try{return await db.transaction(fn);}
+  catch(e){if(typeof e?.code==='string'&&/^r2_repository_[a-z_]+$/.test(e.code))throw e;throw fail('r2_repository_unavailable',502);}
+ }
+ async function change(s,states,patch,{expires=true,refuse=false}={}){
+  identity(s);requireThat(int(s.version)&&s.version>=1,'r2_repository_invalid_version',400);
+  return run(async tx=>{
+   const r=await role(tx,s.actorId,s.projectId);
+   requireThat(WRITE.has(r.role),'r2_repository_access_denied',403);
+   const path=pathUpload(s.projectId,s.id),row=owned(await tx.get(path),s);
+   if(!row||row.version!==s.version||!states.includes(row.state)||(expires&&row.expiresAtMs<=now())){
+    if(refuse)return null;
+    throw fail('r2_repository_conflict');
+   }
+   const next={...row,...patch(row),version:row.version+1};
+   requireThat(uploadValid(next),'r2_repository_bad_response',500);
+   await tx.set(path,next);return viewSession(next);
+  });
  }
  return {
-  authorize:async({actorId,projectId,permission})=>{
-   const role=await rpc('get_actor_role',identity({actorId,projectId}));
-   return permission==='write'?['owner','editor'].includes(role):permission==='read'&&['owner','editor','reviewer','reader'].includes(role);
+  authorize:async s=>{
+   identity(s,false);
+   return run(async tx=>{const r=await role(tx,s.actorId,s.projectId);return s.permission==='write'?WRITE.has(r.role):s.permission==='read'&&READ.has(r.role);});
   },
-  reserve:async s=>session(await rpc('reserve_upload',{...identity(s),p_staging_key:s.key,p_byte_count:s.bytes,p_sha256:s.sha256,p_mime_type:s.mime,p_expires_at:s.expiresAt,p_mode:s.mode,p_part_size:s.partSize})),
-  get:async s=>session(await rpc('get_upload',identity(s))),
-  setUploadId:async s=>session(await rpc('set_upload_id',{...version(s),p_upload_id:s.uploadId})),
-  claimVerification:async s=>session(await rpc('claim_upload_verification',version(s))),
-  releaseVerification:async s=>{const ok=await rpc('release_upload_verification',version(s));requireThat(ok===true,'r2_repository_conflict',409);return ok;},
-  finalize:async s=>asset(await rpc('finalize_upload',{...version(s),p_object_key:s.key,p_verified_bytes:s.verifiedBytes,p_verified_sha256:s.verifiedSha256,p_verified_mime_type:s.verifiedMime,p_etag:s.etag})),
+  reserve:async s=>{
+   identity(s);const expiresAtMs=Date.parse(s.expiresAt);
+   // Persist only intended fields: no caller-supplied permissions/counters.
+   const row={id:s.id,projectId:s.projectId,actorId:s.actorId,key:s.key,bytes:s.bytes,mime:s.mime,sha256:s.sha256,mode:s.mode,partSize:s.partSize,uploadId:null,state:'reserved',version:1,expiresAtMs};
+   requireThat(uploadValid(row)&&expiresAtMs>now()&&expiresAtMs<=now()+15*60*1000,'r2_repository_invalid_reservation',400);
+   return run(async tx=>{
+    const {p,role:r}=await role(tx,s.actorId,s.projectId);
+    requireThat(WRITE.has(r),'r2_repository_access_denied',403);quota(p);
+    const path=pathUpload(s.projectId,s.id),old=owned(await tx.get(path),s);
+    if(old){
+     requireThat(['id','actorId','projectId','key','bytes','mime','sha256','mode','partSize','expiresAtMs'].every(k=>old[k]===row[k]),'r2_repository_conflict');
+     return viewSession(old);
+    }
+    const size=p.storageReservedBytes+p.storageUsedBytes+row.bytes;
+    requireThat(Number.isSafeInteger(size)&&size<=p.storageQuotaBytes,'r2_repository_quota_exceeded');
+    await tx.create(path,row);await tx.set(pathProject(s.projectId),{...p,storageReservedBytes:p.storageReservedBytes+row.bytes});
+    return viewSession(row);
+   });
+  },
+  get:async s=>{
+   identity(s);return run(async tx=>{
+    requireThat(WRITE.has((await role(tx,s.actorId,s.projectId)).role),'r2_repository_access_denied',403);
+    return viewSession(owned(await tx.get(pathUpload(s.projectId,s.id)),s));
+   });
+  },
+  setUploadId:async s=>{
+   requireThat(typeof s.uploadId==='string'&&s.uploadId.length>0&&s.uploadId.length<=1024&&!/[\u0000-\u001f]/.test(s.uploadId),'r2_repository_invalid_upload_id',400);
+   return change(s,['reserved'],row=>{requireThat(row.mode==='multipart'&&row.uploadId===null,'r2_repository_conflict');return {uploadId:s.uploadId,state:'uploading'};},{refuse:true});
+  },
+  claimVerification:async s=>change(s,['reserved','uploading'],row=>{
+   requireThat(row.mode==='single'?row.state==='reserved':row.state==='uploading'&&typeof row.uploadId==='string'&&row.uploadId.length>0,'r2_repository_conflict');
+   return {state:'verifying'};
+  }),
+  releaseVerification:async s=>!!await change(s,['verifying'],row=>({state:row.uploadId===null?'reserved':'uploading'}),{expires:false}),
+  abort:async s=>!!await change(s,['reserved','uploading'],()=>({state:'aborted'}),{expires:false}),
+  finalize:async s=>{
+   identity(s);requireThat(int(s.version)&&s.version>=1,'r2_repository_invalid_version',400);
+   return run(async tx=>{
+    const {p,role:r}=await role(tx,s.actorId,s.projectId);
+    requireThat(WRITE.has(r),'r2_repository_access_denied',403);quota(p);
+    const upload=pathUpload(s.projectId,s.id),asset=pathAsset(s.projectId,s.id);
+    const row=owned(await tx.get(upload),s),existing=await tx.get(asset);
+    if(!row||row.state!=='verifying'||row.version!==s.version||row.expiresAtMs<=now())throw fail('r2_repository_conflict');
+    requireThat(!existing&&s.key===row.key&&s.verifiedBytes===row.bytes&&s.verifiedSha256===row.sha256&&s.verifiedMime===row.mime&&typeof s.etag==='string'&&ETAG.test(s.etag)&&s.media?.valid===true,'r2_repository_integrity_mismatch');
+    requireThat(p.storageReservedBytes>=row.bytes&&Number.isSafeInteger(p.storageUsedBytes+row.bytes),'r2_repository_quota_invalid',500);
+    const result={id:row.id,projectId:row.projectId,key:row.key,bytes:row.bytes,sha256:row.sha256,mime:row.mime,etag:s.etag,state:'verified',verifiedAtMs:now()};
+    requireThat(assetValid(result),'r2_repository_bad_response',500);
+    await tx.create(asset,result);
+    await tx.set(upload,{...row,state:'verified',version:row.version+1});
+    await tx.set(pathProject(s.projectId),{...p,storageReservedBytes:p.storageReservedBytes-row.bytes,storageUsedBytes:p.storageUsedBytes+row.bytes});
+    return viewAsset(result);
+   });
+  },
   getAsset:async s=>{
-   const {p_session_id,...args}=identity(s);requireThat(p_session_id,'r2_repository_invalid_identity',400);
-   return asset(await rpc('get_asset',{...args,p_asset_id:p_session_id}));
-  },
-  abort:async s=>{const ok=await rpc('abort_upload',version(s));requireThat(ok===true,'r2_repository_conflict',409);return ok;}
+   identity(s);return run(async tx=>{
+    requireThat(READ.has((await role(tx,s.actorId,s.projectId)).role),'r2_repository_access_denied',403);
+    const a=await tx.get(pathAsset(s.projectId,s.id));
+    if(!a)return null;
+    requireThat(assetValid(a)&&a.id===s.id&&a.projectId===s.projectId,'r2_repository_bad_response',500);
+    return viewAsset(a);
+   });
+  }
  };
 }

@@ -2,7 +2,7 @@
 
 Implemented in `src/cloud/r2.js` and `src/cloud/r2-repository.js`.
 This is a **cloud-component candidate**, not evidence of a running public
-endpoint, actual bucket, connected ChatGPT account, or live Supabase project.
+endpoint, actual bucket, connected ChatGPT account, or live Firebase project.
 It registers no HTTP/MCP routes and the existing local application is unchanged.
 
 ## Security model and flow
@@ -47,14 +47,19 @@ It registers no HTTP/MCP routes and the existing local application is unchanged.
   remote effects. A crash during verification can leave a fenced verifying
   session; an operator/recovery job must reconcile safely before resetting.
 
-The supplied repository wraps exact service-only `thuyen` schema RPCs:
-`get_actor_role`, `reserve_upload`, `get_upload`, `set_upload_id`,
-`claim_upload_verification`, `release_upload_verification`,
-`finalize_upload`, `get_asset`, `abort_upload`. It routes only fixed RPC
-names via HTTPS to a standard Supabase project host, supplies modern
-server-only secret key in `apikey`, disallows redirects and bounds
-response size. A verified asset's ID equals reservation ID and stores a
-verified ETag. See the SQL migration for RLS/atomic transitions.
+The supplied repository uses a **trusted server Firestore REST adapter**,
+not Supabase. It reads project owner and membership inside every transaction;
+project root holds integer `storageQuotaBytes`, `storageReservedBytes`
+and `storageUsedBytes`. Reservation and verification are transactional
+compare-and-set state transitions. Finalization atomically creates an immutable
+asset record, marks upload verified, and converts reserved bytes into used
+bytes. Expired and aborted uploads retain reservation pending trusted cleanup.
+Assets live in `projects/{projectId}/assets/{assetId}`, uploads in
+`projects/{projectId}/uploads/{uploadId}`. A verified asset's ID equals
+reservation ID and stores a verified ETag. Firebase client rules must deny
+all upload writes and asset creation/mutations; only a trusted server may call
+the adapter. API identity must be mapped from verified OAuth to Firebase UID.
+No service-account key files or real credentials are needed for fixture tests.
 
 ## Testing
 
@@ -66,9 +71,12 @@ and a multipart MP4 are transferred end-to-end; FFmpeg/FFprobe validates
 only these local synthetic fixtures. Test negative digest mismatch,
 invalid media, tampered signed header, expiry, replay, quota before R2
 activity, cross-project upload/download denial and multipart incomplete,
-abort and stale upload conditions. Separate request-contract fixture checks
-Supabase exact RPC fields and redacted service errors. Neither is a
-live Cloudflare or Supabase endpoint test.
+abort and stale upload conditions. Separate serializable transaction fixture checks quota race, CAS,
+immutability and tenant checks. An optional real local Firestore emulator
+scenario (`THUYEN_FIRESTORE_EMULATOR_URL=http://127.0.0.1:8080 node --test
+test/r2.firestore.emulator.test.js`) checks the same REST transaction flow;
+use a dedicated local emulator only. No live Cloudflare/Firebase account
+access is established by these tests.
 
 ## Staging prerequisite checklist
 
@@ -80,10 +88,10 @@ live Cloudflare or Supabase endpoint test.
    separate verified DB/storage reconciliation implementation.
 2. Verify available free quota/billing before any provision. Enable no paid
    services and bound quotas. Do not reuse writing-office/other buckets.
-3. Apply and accept the SQL migration on the dedicated authorized Supabase
-   project; enable its `thuyen` Data API schema for the server's service
-   operations as appropriate and confirm anon/cross-tenant denials. Use
-   a modern server-secret key only via secret manager.
+3. Deploy verified Firestore rules to a dedicated authorized Firebase Spark
+   project; verify deny-by-default client write permissions and tenant reads.
+   Initialize project storage counters explicitly on trusted server and use a
+   keyless server authentication mechanism. No billing activation.
 4. Wire the adapter in an authenticated server. The injected
    `verifyMedia({path,mime,bytes,sha256})` must run real media inspection in an
    appropriately isolated, resource-limited worker. The local FFmpeg fixture

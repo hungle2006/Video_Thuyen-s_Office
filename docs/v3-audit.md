@@ -1,5 +1,7 @@
 # Thuyen's Office V3 — local P0 audit and verification (2026-12-27)
 
+> Historical V3.1 audit. The later V3.3 cloud foundation uses Firebase Firestore instead of the Supabase target described below. See [current cloud runbook](cloud-staging-runbook.md).
+
 ## Baseline
 Reviewed all 19 tracked files (817 lines) at main
 `ea085be2f903c827c37f3536376783567028ed77`: README, architecture, APIs,

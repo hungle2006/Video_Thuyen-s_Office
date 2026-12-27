@@ -9,7 +9,7 @@ Yêu cầu Node.js 20 trở lên. Không cần cài dependency.
 ```sh
 npm start
 # Mở http://127.0.0.1:3000
-npm ci --prefix tools/sql-test && npm test
+npm test
 ```
 
 Có thể chạy `npm run dev` để tự tải lại server khi sửa mã.
@@ -25,7 +25,7 @@ Dữ liệu lưu ở `data/state.json` (không commit). Có thể cấu hình PO
 
 ## Lộ trình phát triển
 
-1. PostgreSQL + xác thực người dùng + phân quyền.
+1. Firebase Firestore Spark + xác thực người dùng + phân quyền.
 2. Trend ingestion từ nguồn được phép; lưu dữ liệu nguồn và lịch sử tăng trưởng.
 3. Worker queue, provider adapter và Model Router, ngân sách, retry theo cảnh.
 4. Quản lý storyboard, asset, tệp video, render FFmpeg, phụ đề, kiểm tra media.
@@ -49,7 +49,7 @@ Configure a local MCP client with URL http://127.0.0.1:3000/mcp and Authorizatio
 
 Call create_episode with title, series, script, budgetCredits, optional budgetUsdMicros, and shots [{duration,prompt,acceptance}]. Owner console: upload JPEGs, select references per shot and approve spec. MCP export_production_package returns the brief for the external factory. Upload the returned MP4 via console. Call inspect_video, poll get_job_status and get_keyframe for actual image evidence. Submit save_quality_review, then owner approves the reviewed shot. After all shots are approved, call assemble_video and poll; download and approve the assembled clip. See integration test for exact requests. No music, narration or video generation is performed by the server.
 
-FFmpeg and FFprobe required. npm ci --prefix tools/sql-test && npm test includes a real media integration test. Local single-owner prototype, NOT production-ready cloud deployment.
+FFmpeg and FFprobe required. npm test includes a real media integration test. Local single-owner prototype, NOT production-ready cloud deployment.
 
 ## V3.1 — verified local P0 hardening
 
@@ -91,10 +91,11 @@ See [audit, tool inventory, and test evidence](docs/v3-audit.md),
 
 ### Cloud staging candidate
 The independent cloud modules provide a two-tool OAuth read gateway, tenant
-PostgreSQL schema, private R2 storage and fenced queue/job foundation. The
+Firebase Firestore schema, private R2 storage and fenced queue/job foundation. The
 existing local 23-tool MCP is unchanged. They **do not mean this repository
 has a deployed cloud connector**. See
 [cloud staging runbook](docs/cloud-staging-runbook.md) and
-[OAuth gateway requirements](docs/cloud-oauth-gateway.md). Live Supabase/R2/
+[OAuth gateway requirements](docs/cloud-oauth-gateway.md). Live Firestore/R2/
 Queue/ChatGPT tests require authorized isolated staging, verified account
-limits, and actual credentials stored only in provider secret bindings.
+limits, and actual keyless identity configured separately from secret bindings.
+See [Firestore rules](docs/firestore-schema.md) and [keyless identity setup](docs/firestore-keyless-identity.md).

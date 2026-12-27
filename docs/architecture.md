@@ -4,7 +4,7 @@
 - Web: dashboard, trend radar, dự án, người duyệt, trạng thái 12 vai trò.
 - Core domain: xu hướng, scoring, dự án, chuyển trạng thái và lịch sử.
 - Storage hiện tại: JSON cục bộ, ghi tuần tự và thay file nguyên tử; không hỗ trợ multi-process.
-- Tương lai: API có auth/RBAC, PostgreSQL, queue Redis, worker xử lý theo từng cảnh và object storage.
+- Tương lai: API có auth/RBAC, Firestore Spark, Cloudflare Queue, worker xử lý theo từng cảnh và object storage.
 
 ## API MVP
 - GET /api/health — kiểm tra server.
