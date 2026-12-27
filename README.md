@@ -9,7 +9,7 @@ Yêu cầu Node.js 20 trở lên. Không cần cài dependency.
 ```sh
 npm start
 # Mở http://127.0.0.1:3000
-npm test
+npm ci --prefix tools/sql-test && npm test
 ```
 
 Có thể chạy `npm run dev` để tự tải lại server khi sửa mã.
@@ -49,7 +49,7 @@ Configure a local MCP client with URL http://127.0.0.1:3000/mcp and Authorizatio
 
 Call create_episode with title, series, script, budgetCredits, optional budgetUsdMicros, and shots [{duration,prompt,acceptance}]. Owner console: upload JPEGs, select references per shot and approve spec. MCP export_production_package returns the brief for the external factory. Upload the returned MP4 via console. Call inspect_video, poll get_job_status and get_keyframe for actual image evidence. Submit save_quality_review, then owner approves the reviewed shot. After all shots are approved, call assemble_video and poll; download and approve the assembled clip. See integration test for exact requests. No music, narration or video generation is performed by the server.
 
-FFmpeg and FFprobe required. npm test includes a real media integration test. Local single-owner prototype, NOT production-ready cloud deployment.
+FFmpeg and FFprobe required. npm ci --prefix tools/sql-test && npm test includes a real media integration test. Local single-owner prototype, NOT production-ready cloud deployment.
 
 ## V3.1 — verified local P0 hardening
 
@@ -88,3 +88,13 @@ private process manager; the example file contains no credentials.
 See [audit, tool inventory, and test evidence](docs/v3-audit.md),
 [engineering governance](docs/engineering-governance.md), and
 [cloud database design and deployment gates](docs/cloud-data-model.md).
+
+### Cloud staging candidate
+The independent cloud modules provide a two-tool OAuth read gateway, tenant
+PostgreSQL schema, private R2 storage and fenced queue/job foundation. The
+existing local 23-tool MCP is unchanged. They **do not mean this repository
+has a deployed cloud connector**. See
+[cloud staging runbook](docs/cloud-staging-runbook.md) and
+[OAuth gateway requirements](docs/cloud-oauth-gateway.md). Live Supabase/R2/
+Queue/ChatGPT tests require authorized isolated staging, verified account
+limits, and actual credentials stored only in provider secret bindings.
