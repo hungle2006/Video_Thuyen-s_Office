@@ -15,6 +15,7 @@
   staging Worker. The deployed version was verified at 100%; both workers.dev
   and preview URLs were verified disabled. Plain-text staging project and
   resource bindings were preserved, with no new public route or credential.
+- Firebase console now shows the composite `jobOutbox` index as **Enabled**; the project still shows the Spark no-cost plan. This supersedes the Building observation below.
 - No new paid inference or publication was enabled.
 
 ## Still gated
@@ -42,7 +43,7 @@ This is a point-in-time record, **not** a production readiness or live connector
 
 ## Blocked / next acceptance gates
 
-1. Verify index status Enabled and actual free allowance/usage. Keep staging isolated; do not link billing.
+1. The index is Enabled as verified in V3.4 above; review actual free allowance/usage before live acceptance. Keep staging isolated; do not link billing.
 2. Google Cloud IAM console inaccessible (HTTP 403), embedded Cloud Shell unavailable, and authorized desktop host offline during this session. Exact Firebase project number and immutable Worker ID were confirmed through official consoles/API and should be retrieved again by the authorized operator. Do not put credential material or account identifiers into commits. Proceed using [keyless identity instructions](firestore-keyless-identity.md) from an authorized Google Cloud environment.
 3. Verify direct GCP federation availability and narrow IAM viewer permission, configure `FIRESTORE_GCP` only for the exact deployed Worker. Confirm it cannot write, then run synthetic read test. No long-lived keys or broad IAM fallback.
 4. Select and provision an OAuth 2.1 authorization server supporting resource-bound signed access tokens, exact approved client IDs and S256 PKCE (see [OAuth requirements](cloud-oauth-gateway.md)). Configure only verified issuer/JWKS and approved client IDs. Keep routes disabled until authorized configuration and negative tests pass. Complete owner consent in ChatGPT before making a live connector claim.
