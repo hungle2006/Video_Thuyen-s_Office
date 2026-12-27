@@ -16,9 +16,8 @@ export async function integrity(path){
 }
 export async function verifyAsset(dir,a){
  requireThat(typeof a.sha256==='string'&&Number.isSafeInteger(a.bytes),'Asset has no integrity receipt');
- const p=mediaPath(dir,a.id,a.kind==='video'?'mp4':'jpg'),st=await lstat(p);
- requireThat(st.isFile()&&st.size===a.bytes,'Asset integrity mismatch');
- const actual=await integrity(p);requireThat(actual.sha256===a.sha256&&actual.bytes===a.bytes,'Asset integrity mismatch');return p;
+ const p=mediaPath(dir,a.id,a.kind==='video'?'mp4':'jpg');
+ let actual;try{actual=await integrity(p);}catch{requireThat(false,'Asset integrity mismatch');}requireThat(actual.sha256===a.sha256&&actual.bytes===a.bytes,'Asset integrity mismatch');return p;
 }
 export async function probeImage(path){
  try{
@@ -47,6 +46,7 @@ export async function execute(dir,s,j){
    for(const f of [0.05,0.5,0.95]){
     const id=uid(),time=Math.min(result.duration-0.02,result.duration*f),frame=await output(id,'jpg');
     await ff(['-ss',String(Math.max(0,time)),'-protocol_whitelist','file,pipe','-f','mov','-enable_drefs','0','-i',p,'-frames:v','1','-vf','scale=360:-2','-threads','1',frame]);
+    await probeImage(frame);
     frames.push({id,kind:'frame',parentId:a.id,episodeId:j.episodeId,atSeconds:Math.max(0,time),integritySource:'generated_sha256',...(await integrity(frame))});
    }
    return {result:{...result,frames:frames.map(x=>({id:x.id,atSeconds:x.atSeconds,sha256:x.sha256}))},assets:frames};

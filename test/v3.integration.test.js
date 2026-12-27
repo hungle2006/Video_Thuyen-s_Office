@@ -92,7 +92,14 @@ test('V3 authenticated MCP, approval, media upload, evidence, assembly and stale
   const review={episodeId,shotId,versionId,jobId:j.id,score:95,issues:[],notes:'Test evidence'};
   await tool('save_quality_review',{...review,score:70,issues:[{startMs:0,endMs:500,severity:'major',category:'character_continuity',confidence:90,evidence:'Synthetic review defect',correction:'Regenerate fixture'}]});
   assert.equal((await tool('create_revision_package',{episodeId,shotId,versionId})).review.issues[0].category,'character_continuity');
-  await tool('save_quality_review',review);await op('approve_shot',{episodeId,shotId,versionId,confirmed:true});
+  await tool('save_quality_review',review);
+  const evidencePath=join(dir,'media',inspected.result.frames[0].id+'.jpg');
+  const originalEvidence=await readFile(evidencePath),corruptEvidence=Buffer.from(originalEvidence);
+  corruptEvidence[10]^=1;await writeFile(evidencePath,corruptEvidence);
+  assert.equal((await raw('/api/v3/owner/approve_shot','POST',{episodeId,shotId,versionId,confirmed:true})).status,400);
+  await writeFile(evidencePath,originalEvidence);
+  assert.equal((await raw('/api/v3/owner/approve_shot','POST',{episodeId,shotId,versionId,confirmed:true},owner,{'content-type':'text/plain'})).status,415);
+  await op('approve_shot',{episodeId,shotId,versionId,confirmed:true});
   const assembled=await wait((await tool('assemble_video',{episodeId})).id);
   assert.equal(assembled.result.width,720);assert.ok((await raw('/api/v3/asset/'+assembled.result.assetId)).ok);
   const old=await upload();assert.notEqual(old.id,v.id);
@@ -103,6 +110,10 @@ test('V3 authenticated MCP, approval, media upload, evidence, assembly and stale
   await tool('save_quality_review',{...review,versionId:old.id,jobId:second.id});
   await op('approve_shot',{episodeId,shotId,versionId:old.id,confirmed:true});
   const finalJob=await wait((await tool('assemble_video',{episodeId})).id);
+  const finalPath=join(dir,'media',finalJob.result.assetId+'.mp4'),finalBytes=await readFile(finalPath),badFinal=Buffer.from(finalBytes);
+  badFinal[10]^=1;await writeFile(finalPath,badFinal);
+  assert.equal((await raw('/api/v3/owner/approve_final','POST',{episodeId,jobId:finalJob.id,confirmed:true,rights:true,aiLabel:true})).status,400);
+  await writeFile(finalPath,finalBytes);
   const final=await op('approve_final',{episodeId,jobId:finalJob.id,confirmed:true,rights:true,aiLabel:true});
   assert.equal(final.phase,'final');
   const events=await tool('list_events',{episodeId});assert.ok(events.some(x=>x.kind==='episode.final'));assert.ok(events.every(x=>!JSON.stringify(x).includes(owner)&&!JSON.stringify(x).includes(ai)));
