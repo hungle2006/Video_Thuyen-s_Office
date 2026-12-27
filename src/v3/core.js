@@ -1,7 +1,8 @@
 import {randomUUID} from 'node:crypto';
 export const now=()=>new Date().toISOString();
 export const uid=()=>randomUUID();
-export function requireThat(ok,msg){if(!ok)throw new Error(msg);}
+export class InputError extends Error {}
+export function requireThat(ok,msg){if(!ok)throw new InputError(msg);}
 export function str(v,n,max=2000){requireThat(typeof v==='string'&&v.trim()&&v.length<=max,n+' invalid');return v.trim();}
 export function integer(v,n,min=0,max=1e9){requireThat(Number.isSafeInteger(v)&&v>=min&&v<=max,n+' invalid');return v;}
 export const init=()=>({episodes:[],assets:[],jobs:[],events:[]});
@@ -19,7 +20,7 @@ export function gate(s,a){
  requireThat(a.confirmed===true,'Owner confirmation required');
  requireThat(Array.isArray(a.references)&&a.references.length===e.shots.length,'Provide approved reference for every shot');
  for(const shot of e.shots){
-  const ref=a.references.find(x=>x.shotId===shot.id);requireThat(ref&&Array.isArray(ref.assetIds)&&ref.assetIds.length>=1&&ref.assetIds.length<=3,'1–3 image references per shot required');
+  const ref=a.references.find(x=>x.shotId===shot.id);requireThat(ref&&Array.isArray(ref.assetIds)&&ref.assetIds.length>=1&&ref.assetIds.length<=3&&new Set(ref.assetIds).size===ref.assetIds.length,'1–3 unique image references per shot required');
   for(const id of ref.assetIds){const asset=find(s.assets,id);requireThat(asset.kind==='reference'&&asset.episodeId===e.id,'Reference must belong to episode');}
   shot.references=[...ref.assetIds];
  }
@@ -32,7 +33,7 @@ export function ledger(s,a){
  if(existing){requireThat(existing.credits===credits&&existing.usdMicros===usdMicros,'Idempotency conflict');return existing;}
  requireThat(e.ledger.reduce((n,x)=>n+x.credits,credits)<=e.budget,'Credit cap exceeded');
  requireThat(e.ledger.reduce((n,x)=>n+x.usdMicros,usdMicros)<=e.budgetUsdMicros,'USD cap exceeded');
- const row={key,credits,usdMicros,note:str(a.note,'note',1000),at:now()};e.ledger.push(row);event(s,'cost.recorded',{episodeId:e.id,key});return row;
+ const row={key,credits,usdMicros,note:str(a.note,'note',1000),at:now()};e.ledger.push(row);event(s,'cost.recorded',{episodeId:e.id});return row;
 }
 export function register(s,a,asset){
  const e=find(s.episodes,a.episodeId);requireThat(e.phase==='production','Spec approval required');
@@ -47,7 +48,7 @@ export function review(s,a){
  const job=find(s.jobs,a.jobId);requireThat(job.status==='succeeded'&&job.type==='inspect'&&job.episodeId===e.id&&job.assetId===v.assetId,'Successful inspection of this exact asset required');
  const score=integer(a.score,'score',0,100);
  requireThat(Array.isArray(a.issues)&&a.issues.length<=100,'Issues array required');
- const issues=a.issues.map(x=>{requireThat(['minor','major','critical'].includes(x.severity),'Invalid severity');const startMs=integer(x.startMs,'startMs',0,shot.duration*1000),endMs=integer(x.endMs,'endMs',startMs,shot.duration*1000);return {startMs,endMs,severity:x.severity,evidence:str(x.evidence,'evidence',3000),correction:str(x.correction,'correction',3000)};});
+ const issues=a.issues.map(x=>{requireThat(['minor','major','critical'].includes(x.severity),'Invalid severity');const startMs=integer(x.startMs,'startMs',0,shot.duration*1000),endMs=integer(x.endMs,'endMs',startMs,shot.duration*1000);return {startMs,endMs,severity:x.severity,evidence:str(x.evidence,'evidence',3000),correction:str(x.correction,'correction',3000),...(x.category===undefined?{}:{category:str(x.category,'category',120)}),...(x.confidence===undefined?{}:{confidence:integer(x.confidence,'confidence',0,100)})};});
  const pass=score>=90&&issues.every(i=>i.severity==='minor')&&job.result.technicalPass===true&&Math.abs(job.result.duration-shot.duration)<=0.25;
  v.review={score,issues,jobId:job.id,at:now(),notes:str(a.notes,'notes',4000)};v.status=pass?'reviewed':'revision';event(s,'shot.reviewed',{episodeId:e.id,versionId:v.id,pass});return v;
 }
@@ -64,9 +65,9 @@ export function enqueue(s,a){
  }else if(a.type==='assemble'){
   versions=e.shots.map(x=>{const v=x.versions.at(-1);requireThat(v?.status==='approved','All current shots must be owner-approved');return {shotId:x.id,versionId:v.id,assetId:v.assetId,duration:x.duration};});
  }else throw new Error('Unsupported job');
- const old=s.jobs.find(j=>j.episodeId===e.id&&j.type===a.type&&j.assetId===assetId&&JSON.stringify(j.versions)===JSON.stringify(versions)&&['queued','running','succeeded','dead'].includes(j.status));
+ const old=s.jobs.find(j=>j.episodeId===e.id&&j.type===a.type&&j.assetId===assetId&&JSON.stringify(j.versions)===JSON.stringify(versions)&&['queued','running','succeeded','dead','dead_letter'].includes(j.status));
  if(old)return old;
- const j={id:uid(),episodeId:e.id,type:a.type,assetId,versions,status:'queued',attempts:0,createdAt:now()};s.jobs.push(j);event(s,'job.queued',{episodeId:e.id,jobId:j.id});return j;
+ const j={id:uid(),episodeId:e.id,type:a.type,assetId,versions,status:'queued',attempts:0,createdAt:now(),nextAttemptAt:now()};s.jobs.push(j);event(s,'job.queued',{episodeId:e.id,jobId:j.id});return j;
 }
 export function finalize(s,a){
  const e=find(s.episodes,a.episodeId),j=find(s.jobs,a.jobId);

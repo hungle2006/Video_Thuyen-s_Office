@@ -1,37 +1,67 @@
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
-import {mkdir,stat} from 'node:fs/promises';
+import {mkdir,lstat,unlink,open} from 'node:fs/promises';
+import {createReadStream} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {find,uid,requireThat} from './core.js';
 const exec=promisify(execFile);
 const run=(cmd,args)=>exec(cmd,args,{timeout:180000,maxBuffer:1024*1024,windowsHide:true});
-export const mediaPath=(dir,id,ext='mp4')=>{requireThat(/^[0-9a-f-]{36}$/.test(id),'Invalid asset ID');return resolve(dir,id+'.'+ext);};
+export const mediaPath=(dir,id,ext='mp4')=>{requireThat(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)&&['mp4','jpg'].includes(ext),'Invalid asset ID');return resolve(dir,id+'.'+ext);};
+export async function integrity(path){
+ const st=await lstat(path);requireThat(st.isFile()&&!st.isSymbolicLink()&&st.nlink===1,'Asset is not a private regular file');
+ const h=createHash('sha256');let bytes=0;
+ for await(const chunk of createReadStream(path)){bytes+=chunk.length;h.update(chunk);}
+ return {bytes,sha256:h.digest('hex')};
+}
+export async function verifyAsset(dir,a){
+ requireThat(typeof a.sha256==='string'&&Number.isSafeInteger(a.bytes),'Asset has no integrity receipt');
+ const p=mediaPath(dir,a.id,a.kind==='video'?'mp4':'jpg'),st=await lstat(p);
+ requireThat(st.isFile()&&st.size===a.bytes,'Asset integrity mismatch');
+ const actual=await integrity(p);requireThat(actual.sha256===a.sha256&&actual.bytes===a.bytes,'Asset integrity mismatch');return p;
+}
+export async function probeImage(path){
+ try{
+  const {stdout}=await run('ffprobe',['-v','error','-protocol_whitelist','file,pipe','-f','mjpeg','-show_streams','-of','json',path]);
+  const v=JSON.parse(stdout).streams?.find(x=>x.codec_type==='video');
+  requireThat(v&&v.codec_name==='mjpeg'&&v.width>0&&v.height>0&&v.width*v.height<=4096*2160,'JPEG dimensions invalid');
+  await run('ffmpeg',['-nostdin','-v','error','-xerror','-protocol_whitelist','file,pipe','-f','mjpeg','-i',path,'-frames:v','1','-threads','1','-f','null','-']);
+  return {width:v.width,height:v.height,codec:v.codec_name};
+ }catch{throw new Error('JPEG decoding failed');}
+}
 export async function probe(path){
  const {stdout}=await run('ffprobe',['-v','error','-protocol_whitelist','file,pipe','-f','mov','-enable_drefs','0','-show_streams','-show_format','-of','json',path]);
  const m=JSON.parse(stdout),v=m.streams.find(x=>x.codec_type==='video'),a=m.streams.find(x=>x.codec_type==='audio'),duration=Number(m.format.duration);
  requireThat(v&&v.width>0&&v.height>0&&v.width*v.height<=4096*2160&&Number.isFinite(duration)&&duration>0&&duration<=600,'Invalid or oversized video duration');
  return {width:v.width,height:v.height,duration,fps:v.avg_frame_rate,codec:v.codec_name,audio:!!a,technicalPass:v.width>=360&&v.height>=640&&Math.abs(v.width/v.height-9/16)<0.02};
 }
+export async function workerHealth(){
+ try{const [{stdout:v},{stdout:p}]=await Promise.all([run('ffmpeg',['-version']),run('ffprobe',['-version'])]);return {ready:true,ffmpeg:v.split('\n')[0].slice(0,150),ffprobe:p.split('\n')[0].slice(0,150)};}catch{return {ready:false,reason:'FFmpeg/FFprobe unavailable'};}
+}
 export async function execute(dir,s,j){
  await mkdir(dir,{recursive:true});const ff=(args)=>run('ffmpeg',['-nostdin','-hide_banner','-loglevel','error','-y',...args]);
- if(j.type==='inspect'){
-  const a=find(s.assets,j.assetId),p=mediaPath(dir,a.id);const result=await probe(p),frames=[];
-  for(const f of [0.05,0.5,0.95]){
-   const id=uid(),time=Math.min(result.duration-0.02,result.duration*f);
-   await ff(['-ss',String(Math.max(0,time)),'-protocol_whitelist','file,pipe','-f','mov','-enable_drefs','0','-i',p,'-frames:v','1','-vf','scale=360:-2','-threads','1',mediaPath(dir,id,'jpg')]);
-   frames.push({id,kind:'frame',parentId:a.id,episodeId:j.episodeId,atSeconds:time});
+ const paths=[];const output=async(id,ext='mp4')=>{const p=mediaPath(dir,id,ext);const handle=await open(p,'wx',0o600);paths.push(p);await handle.close();return p;};
+ try{
+  if(j.type==='inspect'){
+   const a=find(s.assets,j.assetId),p=await verifyAsset(dir,a);const result=await probe(p),frames=[];
+   for(const f of [0.05,0.5,0.95]){
+    const id=uid(),time=Math.min(result.duration-0.02,result.duration*f),frame=await output(id,'jpg');
+    await ff(['-ss',String(Math.max(0,time)),'-protocol_whitelist','file,pipe','-f','mov','-enable_drefs','0','-i',p,'-frames:v','1','-vf','scale=360:-2','-threads','1',frame]);
+    frames.push({id,kind:'frame',parentId:a.id,episodeId:j.episodeId,atSeconds:Math.max(0,time),integritySource:'generated_sha256',...(await integrity(frame))});
+   }
+   return {result:{...result,frames:frames.map(x=>({id:x.id,atSeconds:x.atSeconds,sha256:x.sha256}))},assets:frames};
   }
-  return {result:{...result,frames:frames.map(x=>({id:x.id,atSeconds:x.atSeconds}))},assets:frames};
- }
- const inputs=j.versions.map(v=>mediaPath(dir,v.assetId));const id=uid(),out=mediaPath(dir,id);
- const args=[],filters=[];
- for(let i=0;i<inputs.length;i++){
-  const m=await probe(inputs[i]),d=j.versions[i].duration;
-  args.push('-protocol_whitelist','file,pipe','-f','mov','-enable_drefs','0','-i',inputs[i]);
-  filters.push('['+i+':v]scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,tpad=stop_mode=clone:stop_duration='+d+',trim=duration='+d+',setpts=PTS-STARTPTS[v'+i+']');
-  filters.push((m.audio?'['+i+':a]aresample=48000,aformat=channel_layouts=stereo,apad,':'anullsrc=r=48000:cl=stereo,')+'atrim=duration='+d+',asetpts=PTS-STARTPTS[a'+i+']');
- }
- filters.push(j.versions.map((_,i)=>'[v'+i+'][a'+i+']').join('')+'concat=n='+inputs.length+':v=1:a=1[v][a]');
- await ff([...args,'-filter_complex_threads','1','-filter_complex',filters.join(';'),'-map','[v]','-map','[a]','-c:v','libx264','-threads','2','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-movflags','+faststart',out]);
- const p=await probe(out);return {result:{assetId:id,...p},assets:[{id,kind:'video',episodeId:j.episodeId,bytes:(await stat(out)).size,name:'assembled.mp4'}]};
+  requireThat(j.type==='assemble','Unsupported media job');
+  const inputs=await Promise.all(j.versions.map(v=>verifyAsset(dir,find(s.assets,v.assetId))));const id=uid(),out=await output(id);
+  const args=[],filters=[];
+  for(let i=0;i<inputs.length;i++){
+   const m=await probe(inputs[i]),d=j.versions[i].duration;
+   args.push('-protocol_whitelist','file,pipe','-f','mov','-enable_drefs','0','-i',inputs[i]);
+   filters.push('['+i+':v]scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,tpad=stop_mode=clone:stop_duration='+d+',trim=duration='+d+',setpts=PTS-STARTPTS[v'+i+']');
+   filters.push((m.audio?'['+i+':a]aresample=48000,aformat=channel_layouts=stereo,apad,':'anullsrc=r=48000:cl=stereo,')+'atrim=duration='+d+',asetpts=PTS-STARTPTS[a'+i+']');
+  }
+  filters.push(j.versions.map((_,i)=>'[v'+i+'][a'+i+']').join('')+'concat=n='+inputs.length+':v=1:a=1[v][a]');
+  await ff([...args,'-filter_complex_threads','1','-filter_complex',filters.join(';'),'-map','[v]','-map','[a]','-c:v','libx264','-threads','2','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-movflags','+faststart',out]);
+  const p=await probe(out),receipt=await integrity(out);return {result:{assetId:id,...p,sha256:receipt.sha256},assets:[{id,kind:'video',episodeId:j.episodeId,...receipt,integritySource:'generated_sha256',name:'assembled.mp4'}]};
+ }catch(err){await Promise.all(paths.map(p=>unlink(p).catch(()=>{})));throw err;}
 }

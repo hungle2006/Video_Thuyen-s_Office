@@ -50,3 +50,41 @@ Configure a local MCP client with URL http://127.0.0.1:3000/mcp and Authorizatio
 Call create_episode with title, series, script, budgetCredits, optional budgetUsdMicros, and shots [{duration,prompt,acceptance}]. Owner console: upload JPEGs, select references per shot and approve spec. MCP export_production_package returns the brief for the external factory. Upload the returned MP4 via console. Call inspect_video, poll get_job_status and get_keyframe for actual image evidence. Submit save_quality_review, then owner approves the reviewed shot. After all shots are approved, call assemble_video and poll; download and approve the assembled clip. See integration test for exact requests. No music, narration or video generation is performed by the server.
 
 FFmpeg and FFprobe required. npm test includes a real media integration test. Local single-owner prototype, NOT production-ready cloud deployment.
+
+## V3.1 — verified local P0 hardening
+
+This is still **local-only**, not a public remote MCP deployment. When V3 tokens
+are set, the legacy dashboard also requires the owner token (entered in memory,
+not persisted). Both distinct tokens are required; no-token manual mode remains
+available on localhost. Set environment variables through the shell or your
+private process manager; the example file contains no credentials.
+
+- One MCP endpoint, 23 typed tools; existing 11 retained. Optional
+  `MCP_PROJECT_IDS` (comma-separated existing project UUIDs) and
+  `MCP_TOOL_SCOPES` (read,memory,production,jobs) narrow the local AI token.
+  Scope filtering includes indirect asset and job lookups.
+- `list_projects` and `get_project_context` provide cross-episode memory.
+  Character profile updates require `expectedVersion`; old versions remain
+  available. Optional `requestId` on new episode, memory and character writes
+  allows exact idempotent retry without duplicate records.
+- Owner console now previews the complete spec and freezes its SHA-256 on
+  approval. Existing old approvals without an immutable snapshot must be
+  re-reviewed with the explicit **Duyệt lại spec cũ để khóa gói** action;
+  never assume the earlier approval covered a version that was not recorded.
+  For API clients: POST `/api/v3/owner/preview_spec` with episodeId/references,
+  then POST the returned mode (approve_spec or reseal_spec) with confirmed=true,
+  the same inputs and expectedSha256. The server rejects stale previews.
+- Reference images must actually decode as JPEG; media is SHA-256 verified on
+  reads, package verification and worker inputs. Uploads can supply
+  `X-Content-SHA256`. Generated output and frames also have integrity receipts.
+  The local quota is configurable; it is not a filesystem reservation.
+- MCP local JSON response transport uses request IDs, bounded request bodies,
+  rate/concurrency limits, and explicit Content-Type/protocol checks.
+  It is **not OAuth**; do not expose it or the legacy API directly to the web.
+- `get_worker_health` runs actual FFmpeg/FFprobe version checks; no fake cloud
+  worker status. Current review and compare tools do not infer visual quality
+  or lip-sync, and no provider/model is called.
+
+See [audit, tool inventory, and test evidence](docs/v3-audit.md),
+[engineering governance](docs/engineering-governance.md), and
+[cloud database design and deployment gates](docs/cloud-data-model.md).

@@ -2,14 +2,16 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pageTitles={overview:'Tổng quan xưởng',trends:'Trend Radar',projects:'Dây chuyền sản xuất',office:'Nhân viên AI',settings:'Kết nối & xuất bản'};
 const metricNames={velocity:'Tốc độ tăng trưởng',retention:'Khả năng giữ chân',demand:'Nhu cầu tìm kiếm',originality:'Khác biệt',channelFit:'Phù hợp với kênh',affordability:'Chi phí hợp lý',freshness:'Độ mới'};
-let state,page='overview',submitAction;
+let state,page='overview',submitAction,ownerToken='';
 async function api(url,data){
-  const response=await fetch(url,data?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(data)}:{});
+  const headers=ownerToken?{authorization:'Bearer '+ownerToken}:{};
+  const response=await fetch(url,data?{method:'POST',headers:{...headers,'content-type':'application/json'},body:JSON.stringify(data)}:{headers});
+  if(response.status===401){ownerToken='';$('#ownerLogin').hidden=false;throw new Error('Nhập owner token để kết nối.');}
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||'Không thể kết nối');
   return result;
 }
-async function load(){state=await api('/api/state');render();}
+async function load(){state=await api('/api/state');$('#ownerLogin').hidden=true;render();}
 function empty(s){return '<div class="empty">'+esc(s)+'</div>';}
 function projectsList(items){
   return items.length?items.map(p=>{
@@ -35,7 +37,7 @@ function render(){
   } else if(page==='office'){
     v.innerHTML='<p class="muted">Trạng thái được tính từ tác vụ dự án. Nhân viên chưa phải agent AI tự động.</p><div class="grid cards">'+state.agents.map(a=>'<article class="card agent '+(a.tasks.length?'active-agent':'')+'"><div class="avatar">'+esc(a.name.split(' ').map(s=>s[0]).join('').slice(0,2))+'</div><h3>'+esc(a.name)+'</h3><p class="muted">'+esc(a.role)+'</p><span class="tag">'+(a.tasks.length?a.tasks.length+' nhiệm vụ':'Chờ nhiệm vụ')+'</span>'+a.tasks.map(t=>'<p>'+esc(t.title)+'</p>').join('')+'</article>').join('')+'</div>';
   } else {
-    v.innerHTML='<div class="grid cards">'+[['Trend API','Chưa kết nối. Dùng dữ liệu nhập thủ công.'],['Model Router','Chưa kết nối API kịch bản, ảnh, video hoặc TTS.'],['Video Renderer','Chưa có worker FFmpeg và lưu trữ media.'],['TikTok','Chưa OAuth và chưa đăng tự động. Xuất bản do người dùng thực hiện.'],['Dữ liệu','JSON lưu trên máy chủ cục bộ. Không dùng cho nhiều người dùng.'],['Bảo mật','Chưa có đăng nhập; chỉ chạy localhost.']].map(([name,desc])=>'<article class="card"><h3>'+name+'</h3><p class="muted">'+desc+'</p></article>').join('')+'</div>';
+    v.innerHTML='<div class="grid cards">'+[['Trend API','Chưa kết nối. Dùng dữ liệu nhập thủ công.'],['Model Router','Chưa kết nối API kịch bản, ảnh, video hoặc TTS.'],['Video Renderer','V3 có worker FFmpeg cục bộ; xem Production Exchange V3.'],['TikTok','Chưa OAuth và chưa đăng tự động. Xuất bản do người dùng thực hiện.'],['Dữ liệu','JSON lưu trên máy chủ cục bộ. Không dùng cho nhiều người dùng.'],['Bảo mật','Chỉ chạy localhost; khi bật V3 dùng owner token.']].map(([name,desc])=>'<article class="card"><h3>'+name+'</h3><p class="muted">'+desc+'</p></article>').join('')+'</div>';
   }
 }
 function openForm(title,fields,action){
@@ -57,6 +59,8 @@ function advanceForm(p){
 }
 document.addEventListener('click',e=>{
   const button=e.target.closest('button');if(!button)return;
+  if(button.id==='ownerConnect'){ownerToken=$('#ownerToken').value;$('#ownerToken').value='';load().catch(err=>{$('#notice').textContent=err.message;});return;}
+  if(!state)return;
   if(button.dataset.page){page=button.dataset.page;render();}
   if(button.classList.contains('close'))$('#dialog').close();
   if(button.id==='createProject')projectForm();
