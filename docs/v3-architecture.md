@@ -27,7 +27,7 @@ flowchart TB
  R2 -. future data plane .-> C
 ```
 
-## V3.0 implemented
+## V3.0 baseline (historical; see V3.1 changes below)
 
 One local Node process, atomic JSON storage, serialized mutations, single worker processing queued media jobs with bounded attempts and recovered interrupted jobs. No external model call or payment. Backward compatible MVP routes; V3 data not returned by legacy state route. Node binds loopback only. Two different bearer tokens >=32 chars; AI tools cannot approve spec/shot/final or record costs via owner REST routes. Host/origin checks. No OAuth discovery yet. MCP endpoint implements a stateless JSON-response subset of Streamable HTTP (initialize, ping, tools/list, tools/call; no SSE/session/push). Tested protocol 2025-11-25 request shape, not certified with ChatGPT remote connector.
 
@@ -60,3 +60,6 @@ Protocol references:
 
 ## Acceptance test
 npm test with Node 20+ and FFmpeg/FFprobe on PATH. Generates real one-second MP4 and JPEG; no paid provider. Verifies unauthorized calls, origin rejection, MCP discovery, image-first gate, ledger idempotency/overspend rejection, real upload/probe/keyframes, reviewed-version approval, assembly and invalidation after new version.
+
+## V3.1 local scope
+Read [verified audit and tool inventory](v3-audit.md) for current behavior, [engineering governance](engineering-governance.md) for ADRs, and [cloud data-model/deployment gates](cloud-data-model.md). Legacy APIs require owner authentication when V3 is configured. Approved package snapshots, project-scoped token capabilities, versioned characters, media integrity and local quotas are implemented. Cloud integrations in the target diagram remain targets, not runtime services.
