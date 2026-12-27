@@ -48,7 +48,7 @@
   integrations or licenses are asserted merely from project names.
 
 ## Engineering memory
-- Baseline main `ea085be2f903c827c37f3536376783567028ed77` had 17 tracked files
+- Baseline main `ea085be2f903c827c37f3536376783567028ed77` had 19 tracked files
   and 5 passing tests with Node 24/FFmpeg 7.1.6.
 - Local V3.1 uses independent snapshots, not cloud service emulation.
   Existing approvals without recorded hashes do not become historical proof.

@@ -1,7 +1,7 @@
 # Thuyen's Office V3 — local P0 audit and verification (2026-12-27)
 
 ## Baseline
-Reviewed all 17 tracked files (817 lines) at main
+Reviewed all 19 tracked files (817 lines) at main
 `ea085be2f903c827c37f3536376783567028ed77`: README, architecture, APIs,
 core, gateway, media, both frontends, CI, config, and tests. Baseline 5/5 tests
 passed on Node 24.24.0 / FFmpeg 7.1.6 (real local media pipeline).

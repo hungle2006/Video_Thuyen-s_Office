@@ -13,5 +13,6 @@ jobs:
         with:
           node-version: 22
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci --prefix tools/sql-test
       - run: npm test
       - run: find src public -name "*.js" -exec node --check {} \;

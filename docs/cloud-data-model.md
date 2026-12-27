@@ -1,9 +1,16 @@
-# Cloud database / deployment design — NOT applied
+# Cloud database / deployment design — migration candidate, NOT applied remotely
 
 The current persisted implementation is atomic local JSON with a lazy V3.1
-project migration, not Supabase. No Supabase SQL migration was applied, no R2
+project migration, not Supabase. The V3 cloud migration candidate is now implemented at
+`supabase/migrations/20261227045354_thuyen_v3_cloud_core.sql`, with 26 RLS tables
+and tested membership, immutable evidence, transactional outbox, lease fencing,
+and private upload reservation. It was executed using the PGlite PostgreSQL
+engine in local tests, **not applied to hosted Supabase**. No R2
 bucket was created, no Cloudflare deployment ran, and no OAuth connector was
-configured. Local tests do not prove multi-tenant PostgreSQL behavior.
+configured. Local tests exercise PostgreSQL policy behavior; they do not prove hosted
+Supabase/PostgREST behavior, actual OAuth authorization, cloud R2 or Queue.
+See [cloud staging runbook](cloud-staging-runbook.md). Cost reservation and
+trusted orphan cleanup remain outstanding, so paid/provider jobs stay disabled.
 
 ## Normalized target (schema under a dedicated project namespace)
 All tenant tables use project_id and composite FKs (project_id, parent_id)
@@ -56,7 +63,7 @@ Budget claim uses a locked episode row and transactionally reserves amounts,
 returns idempotent receipt and never submits on unapproved spend. Manual
 local ledger is not an external spend enforcement mechanism.
 
-## Migration plan (not yet run against PostgreSQL)
+## Hosted migration plan (not yet run against hosted Supabase)
 
 1. Confirm a separate authorized Supabase dev project and a backup of current
    JSON/media. Keep the existing local app operational.
