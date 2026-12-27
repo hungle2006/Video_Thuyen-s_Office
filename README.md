@@ -33,3 +33,20 @@ Dữ liệu lưu ở `data/state.json` (không commit). Có thể cấu hình PO
 6. Analytics, thử nghiệm nội dung, vòng lặp cải thiện; văn phòng 3D đồng bộ task.
 
 Xem [thiết kế kiến trúc](docs/architecture.md) để xây dựng các phần tiếp theo.
+
+## V3 — MCP + image-first production exchange
+
+See [V3 architecture and deployment gaps](docs/v3-architecture.md). The existing dashboard remains; open http://127.0.0.1:3000/v3 for the owner console.
+
+```sh
+# Use distinct random tokens; keep them private and never commit them.
+export MCP_TOKEN="$(openssl rand -hex 32)"
+export OWNER_TOKEN="$(openssl rand -hex 32)"
+npm start
+```
+
+Configure a local MCP client with URL http://127.0.0.1:3000/mcp and Authorization: Bearer <MCP_TOKEN>. Local-only, no OAuth or remote ChatGPT installation yet.
+
+Call create_episode with title, series, script, budgetCredits, optional budgetUsdMicros, and shots [{duration,prompt,acceptance}]. Owner console: upload JPEGs, select references per shot and approve spec. MCP export_production_package returns the brief for the external factory. Upload the returned MP4 via console. Call inspect_video, poll get_job_status and get_keyframe for actual image evidence. Submit save_quality_review, then owner approves the reviewed shot. After all shots are approved, call assemble_video and poll; download and approve the assembled clip. See integration test for exact requests. No music, narration or video generation is performed by the server.
+
+FFmpeg and FFprobe required. npm test includes a real media integration test. Local single-owner prototype, NOT production-ready cloud deployment.

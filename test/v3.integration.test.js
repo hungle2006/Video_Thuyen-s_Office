@@ -1,0 +1,55 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn,execFileSync} from 'node:child_process';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {once} from 'node:events';
+const owner='owner-'+ 'a'.repeat(32), ai='agent-'+ 'b'.repeat(32);
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+test('V3 authenticated MCP, approval, media upload, evidence, assembly and stale-version gates', {timeout:90000},async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'two-v3-'));let server;
+ try{
+  const fixture=join(dir,'clip.mp4');
+  execFileSync('ffmpeg',['-loglevel','error','-y','-f','lavfi','-i','color=c=blue:s=360x640:r=24:d=1','-c:v','libx264','-threads','1','-pix_fmt','yuv420p',fixture]);
+  const port=31417;
+  server=spawn(process.execPath,['src/server.js'],{env:{...process.env,PORT:String(port),DATA_DIR:dir,OWNER_TOKEN:owner,MCP_TOKEN:ai},stdio:['ignore','pipe','pipe']});
+  const base='http://127.0.0.1:'+port;let ready=false;
+  for(let i=0;i<50;i++){try{ready=(await fetch(base+'/api/health')).ok;if(ready)break;}catch{}await pause(100);}
+  assert.ok(ready);
+  const raw=(path,method='GET',data,token=owner,extra={})=>fetch(base+path,{method,headers:{authorization:'Bearer '+token,'content-type':'application/json',...extra},body:data===undefined?undefined:JSON.stringify(data)});
+  const op=async(name,args)=>{const r=await raw('/api/v3/owner/'+name,'POST',args);assert.ok(r.ok,await r.clone().text());return r.json();};
+  const rpc=async(method,params={})=>{const r=await raw('/mcp','POST',{jsonrpc:'2.0',id:1,method,params},ai);assert.ok(r.ok);return (await r.json()).result;};
+  const tool=async(name,args={},fail=false)=>{const r=await rpc('tools/call',{name,arguments:args});assert.equal(!!r.isError,fail,JSON.stringify(r));return fail?r:JSON.parse(r.content[0].text);};
+  assert.equal((await raw('/mcp','POST',{},'bad')).status,401);
+  assert.equal((await raw('/mcp','POST',{},ai,{origin:'https://evil.example'})).status,403);
+  assert.equal((await rpc('initialize',{protocolVersion:'2025-11-25'})).serverInfo.name,'thuyens-office');
+  assert.equal((await rpc('tools/list')).tools.length,11);
+  const e=await tool('create_episode',{title:'Test',series:'Tiny Factory',script:'Moon',budgetCredits:4,shots:[{duration:1,prompt:'Moon',acceptance:'Visible moon'}]});
+  const episodeId=e.id,shotId=e.shots[0].id;
+  assert.equal((await raw('/api/v3/owner/approve_spec','POST',{episodeId,confirmed:true},ai)).status,403);
+  await tool('export_production_package',{episodeId},true);
+  const jpg=join(dir,'ref.jpg');execFileSync('ffmpeg',['-loglevel','error','-y','-i',fixture,'-frames:v','1','-threads','1',jpg]);
+  const refRes=await fetch(base+'/api/v3/reference/'+episodeId,{method:'PUT',headers:{authorization:'Bearer '+owner,'content-type':'image/jpeg'},body:await readFile(jpg)});assert.ok(refRes.ok,await refRes.clone().text());const ref=await refRes.json();
+  await op('approve_spec',{episodeId,confirmed:true,references:[{shotId,assetIds:[ref.id]}]});
+  await tool('export_production_package',{episodeId});
+  await op('record_cost',{episodeId,key:'one',credits:4,note:'external'});
+  await op('record_cost',{episodeId,key:'one',credits:4,note:'external'});
+  assert.equal((await raw('/api/v3/owner/record_cost','POST',{episodeId,key:'two',credits:1,note:'x'})).status,400);
+  const upload=async()=>{const r=await fetch(base+'/api/v3/upload/'+episodeId+'/'+shotId,{method:'PUT',headers:{authorization:'Bearer '+owner,'content-type':'video/mp4'},body:await readFile(fixture)});assert.ok(r.ok,await r.clone().text());return r.json();};
+  const v=await upload(),versionId=v.id;
+  await tool('assemble_video',{episodeId},true);
+  const j=await tool('inspect_video',{episodeId,shotId,versionId});
+  const wait=async(id)=>{for(let i=0;i<80;i++){const x=await tool('get_job_status',{jobId:id});if(x.status==='succeeded')return x;if(x.status==='dead')assert.fail(x.error);await pause(250);}assert.fail('Job timeout');};
+  const inspected=await wait(j.id);assert.equal(inspected.result.width,360);assert.equal(inspected.result.frames.length,3);
+  const image=await rpc('tools/call',{name:'get_keyframe',arguments:{assetId:inspected.result.frames[0].id}});assert.equal(image.content[0].mimeType,'image/jpeg');
+  const review={episodeId,shotId,versionId,jobId:j.id,score:95,issues:[],notes:'Test evidence'};
+  await tool('save_quality_review',review);await op('approve_shot',{episodeId,shotId,versionId,confirmed:true});
+  const assembled=await wait((await tool('assemble_video',{episodeId})).id);
+  assert.equal(assembled.result.width,720);assert.ok((await raw('/api/v3/asset/'+assembled.result.assetId)).ok);
+  const old=await upload();assert.notEqual(old.id,v.id);
+  assert.equal((await raw('/api/v3/owner/approve_final','POST',{episodeId,jobId:assembled.id,confirmed:true,rights:true,aiLabel:true})).status,400);
+  await tool('save_quality_review',review,true);
+  assert.equal((await fetch(base+'/api/state').then(r=>r.json())).v3,undefined);
+ }finally{if(server&&server.exitCode===null){server.kill();await once(server,'exit');}await rm(dir,{recursive:true,force:true});}
+});

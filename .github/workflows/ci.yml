@@ -12,5 +12,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm test
-      - run: node --check src/server.js && node --check public/app.js
+      - run: find src public -name "*.js" -exec node --check {} \;
