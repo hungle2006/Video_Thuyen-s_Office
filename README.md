@@ -99,3 +99,20 @@ has a deployed cloud connector**. See
 Queue/ChatGPT tests require authorized isolated staging, verified account
 limits, and actual keyless identity configured separately from secret bindings.
 See [Firestore rules](docs/firestore-schema.md) and [keyless identity setup](docs/firestore-keyless-identity.md).
+
+## V3.4 — tổ chức lại mã và vận hành
+
+- Giữ nguyên **23 công cụ MCP local**, endpoint và dữ liệu hiện có.
+- Tách gateway, tool catalog/service, owner API, media API, quota, worker và
+  atomic JSON store. [Sơ đồ mã nguồn và hướng dẫn bảo trì](docs/maintainers.md).
+- Kiểm tra SHA-256 của cảnh, evidence frame và bản master trước khi duyệt.
+- Chủ sở hữu có thể retry job chết có giới hạn; worker chờ FFmpeg thay vì
+  tự tiêu hao số lần retry khi thiếu công cụ.
+- `npm run check` kiểm tra syntax toàn repo; `npm run preflight` kiểm tra
+  Node/FFmpeg/config và báo tình trạng gcloud, không in credentials.
+- Cloud gateway được chuẩn bị để dùng lại JWKS cache trong isolate; không
+  đổi chính sách read-only, OAuth hay keyless. Không tự mở public route.
+
+Xem [báo cáo staging](docs/staging-deployment-status.md) về các bước đã thực
+hiện và các điều kiện còn phải nghiệm thu. Local vẫn là đường sản xuất chính
+cho đến khi remote OAuth / IAM / R2 / Queue có bằng chứng nghiệm thu thực tế.

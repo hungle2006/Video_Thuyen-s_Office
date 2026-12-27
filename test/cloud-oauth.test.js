@@ -88,14 +88,19 @@ test('Worker dispatch uses only the configured GCP fetch binding for Firestore a
  const identity=await oauthIdentityId(issuer,'member-a'),base='projects/fixture-firestore/databases/(default)/documents/',localFetch=globalThis.fetch;
  const docs=new Map([[`oauthIdentities/${identity}`,{issuer,subject:'member-a',uid:'uid-a'}],[`projects/${project}`,{ownerId:'uid-a',name:'Binding fixture'}]]);
  const encode=(path,data)=>({name:base+path,fields:Object.fromEntries(Object.entries(data).map(([k,v])=>[k,{stringValue:v}]))});
- let dbFetches=0;
+ let dbFetches=0,jwksFetches=0;
  const env={MCP_RESOURCE_URL:resource,OAUTH_ISSUER:issuer,OAUTH_JWKS_URL:jwksUrl,OAUTH_ALLOWED_CLIENT_IDS:'["chatgpt-approved"]',FIRESTORE_PROJECT_ID:'fixture-firestore',FIRESTORE_GCP:{async fetch(url,opts){
   dbFetches++;assert.equal(new URL(url).origin,'https://firestore.googleapis.com');assert.equal(opts.redirect,'error');assert.ok(!Object.keys(opts.headers).some(k=>/authorization|api.?key/i.test(k)));
   if(opts.method==='POST'){assert.match(url,/\/users\/uid-a:runQuery$/);assert.equal(JSON.parse(opts.body).structuredQuery.from[0].collectionId,'projectMemberships');return Response.json([{document:encode(`users/uid-a/projectMemberships/${project}`,{role:'owner'})}]);}
   const path=url.slice(url.indexOf('/documents/')+11);return docs.has(path)?Response.json(encode(path,docs.get(path))):new Response(null,{status:404});
  }}};
  try{
-  globalThis.fetch=async url=>{assert.equal(url,jwksUrl);return Response.json({keys:[jwk]});};
+  globalThis.fetch=async url=>{jwksFetches++;assert.equal(url,jwksUrl);return Response.json({keys:[jwk]});};
   const result=await call(req=>worker.fetch(req,env),'tools/call',{name:'list_projects'});assert.equal(result.status,200);assert.deepEqual((await result.json()).result.structuredContent.projects,[{id:project,name:'Binding fixture'}]);assert.equal(dbFetches,4);
+  assert.equal((await call(req=>worker.fetch(req,env),'tools/call',{name:'list_projects'})).status,200);
+  assert.equal(jwksFetches,1,'Reuse verifier and JWKS cache within one environment');
+  env.OAUTH_ALLOWED_CLIENT_IDS='["not-approved"]';
+  assert.equal((await call(req=>worker.fetch(req,env),'tools/call',{name:'list_projects'})).status,401);
+  assert.equal(dbFetches,8,'Changed auth config invalidates handler without touching Firestore');
  }finally{globalThis.fetch=localFetch;}
 });

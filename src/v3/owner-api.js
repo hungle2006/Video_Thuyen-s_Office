@@ -1,0 +1,59 @@
+// Owner-only state and approval operations. HTTP routing stays separate from domain rules.
+import * as c from './core.js';
+import * as p from './production.js';
+import {verifyAsset} from './media.js';
+import {mime} from './security.js';
+const owners={record_cost:c.ledger,approve_shot:c.approveShot,approve_final:c.finalize,create_project:p.createProject,retry_job:c.retryJob};
+export function createOwnerApi({view,tx,dir,json,body}){
+ return async function ownerApi(req,res,path){
+  if(req.method==='GET'&&path==='/api/v3/state'){json(res,200,view());return true;}
+  const op=path.match(/^\/api\/v3\/owner\/(\w+)$/);
+  if(req.method==='POST'&&op){
+   if(mime(req)!=='application/json'){json(res,415,{error:'JSON required'});return true;}
+   if(['preview_spec','approve_spec','reseal_spec'].includes(op[1])){
+    const a=await body(req),snapshot=structuredClone(view()),e=c.find(snapshot.episodes,a.episodeId);
+    const draft=e.phase==='draft';
+    if(draft)c.gate(snapshot,{...a,confirmed:true});
+    else c.requireThat(e.phase==='production'&&!e.approvedPackage,'No legacy spec to reseal');
+    const payload=p.packagePayload(snapshot,e),sha256=p.digest(payload);c.requireThat(Buffer.byteLength(JSON.stringify(payload))<=1024*1024,'Production package exceeds 1 MiB metadata limit');
+    const refs=[...payload.shots.flatMap(x=>x.referenceReceipts),...payload.characters.flatMap(x=>x.referenceReceipts)];
+    for(const ref of refs)await verifyAsset(dir,c.find(snapshot.assets,ref.assetId));
+    if(op[1]==='preview_spec'){json(res,200,{payload,sha256,mode:draft?'approve_spec':'reseal_spec'});return true;}
+    c.requireThat(a.confirmed===true&&a.expectedSha256===sha256&&op[1]===(draft?'approve_spec':'reseal_spec'),'Reviewed package changed; preview again');
+    const out=await tx(s=>{
+      const current=c.find(s.episodes,a.episodeId);
+      if(draft)c.gate(s,a);else c.requireThat(current.phase==='production'&&!current.approvedPackage,'Legacy spec changed');
+      c.requireThat(p.digest(p.packagePayload(s,current))===sha256,'Reviewed package changed; preview again');
+      p.sealPackage(s,current);return current;
+    });
+    json(res,200,out);return true;
+   }
+   if(Object.hasOwn(owners,op[1])){
+    const a=await body(req),s=view();
+    // Re-check actual bytes at the final human gate, not just on download.
+    if(op[1]==='approve_shot'){
+     const e=c.find(s.episodes,a.episodeId),shot=c.find(e.shots,a.shotId),v=c.find(shot.versions,a.versionId);
+     c.requireThat(v.status==='reviewed'&&v.review,'Current reviewed version required');
+     const j=c.find(s.jobs,v.review.jobId);
+     c.requireThat(j.status==='succeeded'&&j.assetId===v.assetId&&j.result?.frames?.length===3,'Inspection evidence missing');
+     await verifyAsset(dir,c.find(s.assets,v.assetId));
+     for(const f of j.result.frames){
+      const frame=c.find(s.assets,f.id);
+      c.requireThat(frame.parentId===v.assetId&&frame.sha256===f.sha256,'Inspection evidence changed');
+      await verifyAsset(dir,frame);
+     }
+    }
+    if(op[1]==='approve_final'){
+     const j=c.find(s.jobs,a.jobId);
+     c.requireThat(j.episodeId===a.episodeId&&j.type==='assemble'&&j.status==='succeeded','Successful assembly required');
+     const asset=c.find(s.assets,j.result.assetId);
+     c.requireThat(asset.episodeId===a.episodeId&&asset.sha256===j.result.sha256,'Assembly receipt mismatch');
+     await verifyAsset(dir,asset);
+    }
+    json(res,200,await tx(s=>owners[op[1]](s,a)));return true;
+   }
+  }
+
+ return false;
+ };
+}

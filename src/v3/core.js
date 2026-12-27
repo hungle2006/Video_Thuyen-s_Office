@@ -76,3 +76,21 @@ export function finalize(s,a){
  requireThat(a.rights===true&&a.aiLabel===true,'Rights/AI disclosure must be checked');
  e.phase='final';e.final={assetId:j.result.assetId,jobId:j.id,at:now()};event(s,'episode.final',{episodeId:e.id});return e;
 }
+
+// A failed job remains auditable. Only the owner may explicitly reopen it,
+// without creating duplicate jobs or bypassing the current production gate.
+export function retryJob(s,a){
+ const j=find(s.jobs,a.jobId),e=find(s.episodes,j.episodeId);
+ requireThat(a.confirmed===true&&e.phase==='production'&&['dead','dead_letter'].includes(j.status),'Owner confirmation and dead production job required');
+ requireThat((j.manualRetries??0)<3,'Manual retry limit exceeded');
+ if(j.type==='inspect'){
+  requireThat(e.shots.some(x=>x.versions.at(-1)?.assetId===j.assetId),'Inspection version is stale');
+ }else if(j.type==='assemble'){
+  requireThat(Array.isArray(j.versions)&&j.versions.length===e.shots.length&&e.shots.every((x,i)=>x.versions.at(-1)?.id===j.versions[i].versionId&&x.versions.at(-1)?.status==='approved'),'Assembly is stale');
+ }else requireThat(false,'Unsupported retry type');
+ j.manualRetries=(j.manualRetries??0)+1;
+ j.status='queued';j.attempts=0;j.nextAttemptAt=now();j.error=null;
+ delete j.startedAt;delete j.finishedAt;delete j.result;
+ event(s,'job.retried',{episodeId:e.id,jobId:j.id,retry:j.manualRetries});
+ return j;
+}

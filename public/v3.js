@@ -47,7 +47,7 @@ function render(){
    if(!e.approvedPackage)card.append(button('Duyệt lại spec cũ để khóa gói',()=>reviewSpec({episodeId:e.id})));
    const credits=el('input'),usd=el('input'),note=el('input');credits.type='number';credits.min='0';credits.value='0';usd.type='number';usd.min='0';usd.value='0';note.placeholder='Mã giao dịch duy nhất / ghi chú';
    card.append(el('label','Ghi chi phí thực tế: credit, USD micros, mã giao dịch'),credits,usd,note,button('Ghi chi phí',()=>op('record_cost',{episodeId:e.id,key:note.value,note:note.value,credits:Number(credits.value),usdMicros:Number(usd.value)})));
-   for(const j of state.jobs.filter(x=>x.episodeId===e.id)){card.append(el('p',j.type+' · '+j.status+(j.error?' — '+j.error:''),'muted'));if(j.type==='assemble'&&j.status==='succeeded'){
+   for(const j of state.jobs.filter(x=>x.episodeId===e.id)){card.append(el('p',j.type+' · '+j.status+(j.error?' — '+j.error:''),'muted'));if(['dead','dead_letter'].includes(j.status)&&((j.manualRetries??0)<3))card.append(button('Chạy lại job lỗi',()=>{if(!confirm('Chạy lại job này? Chỉ xử lý máy cục bộ, không gọi AI trả phí.'))return false;return op('retry_job',{jobId:j.id,confirmed:true});}));if(j.type==='assemble'&&j.status==='succeeded'){
     card.append(download(j.result.assetId));
     if(e.shots.every((x,i)=>x.versions.at(-1)?.id===j.versions?.[i]?.versionId&&x.versions.at(-1)?.status==='approved'))card.append(button('Duyệt final',()=>{if(!confirm('Xác nhận đã xem bản phim, kiểm quyền sử dụng và nhãn AI?'))return false;return op('approve_final',{episodeId:e.id,jobId:j.id,confirmed:true,rights:true,aiLabel:true});}));
    }}
