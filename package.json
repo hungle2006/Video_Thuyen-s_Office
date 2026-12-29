@@ -1,6 +1,6 @@
 {
   "name": "thuyens-ai-video-factory",
-  "version": "0.3.8+cinematic.1",
+  "version": "0.3.9",
   "private": true,
   "type": "module",
   "engines": {

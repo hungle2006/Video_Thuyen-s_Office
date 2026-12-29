@@ -153,3 +153,6 @@ Xem [Art Studio 3D](docs/art-studio-v38.md).
 
 ### V3.8.1 — Cinematic art proposal (V2)
 The editable, original Miko & Luna robots now have richer materials, face controls and hand details, with a new cinematic workshop. The Art Studio selector shows V1 and V2 independently: existing V1 hashes remain unchanged, and V2 must be explicitly pinned and reviewed. [Build and review notes](docs/art-studio-v381.md).
+
+## V3.9 — Animation Studio
+Original 15-second Miko & Luna V2 animation with actual rigid joint keyframes, four cameras and an editable Blender scene. Review the output at `/animation`, or reproduce locally with the bounded CPU renderer. [Animation Engine](docs/animation-engine-v39.md).

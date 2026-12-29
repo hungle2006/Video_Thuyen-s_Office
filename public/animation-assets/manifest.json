@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "sceneId": "energy-cell-v1",
+  "artPackSha256": "a0a90080b0e8c6fe520b1b7e8f4b367196685285a0a42415e8892b262848ef5c",
+  "sourceBlendSha256": "0c46d4614e951457986e8f9c48201fd49df357f22f1298cb10c2ec2868e3f59d",
+  "animatedBlendSha256": "fade063ad267f3049f8139bb5ab7e60537ba25d4f03db4f7c54d9f26f4fb9a0b",
+  "authorScriptSha256": "40db9335675f413df84699ff03c50ea919e034f363a1282ea8f17acd6b6b82d4",
+  "previewOnly": true,
+  "externalProviders": false,
+  "humanAnimationApproval": false,
+  "assets": {
+    "motion-receipt.json": {
+      "sha256": "0858be567426772979805c297f92b3bafd41e10b36e2d2c45cb87ce384dca1b0",
+      "bytes": 4009
+    },
+    "energy-cell-preview.mp4": {
+      "sha256": "ba02b7a736dec0dbc96ba3fca166709694597e51b82065bdc345a0ca4e8a39c9",
+      "bytes": 1869227
+    }
+  }
+}
