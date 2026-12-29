@@ -156,3 +156,6 @@ The editable, original Miko & Luna robots now have richer materials, face contro
 
 ## V3.9 — Animation Studio
 Original 15-second Miko & Luna V2 animation with actual rigid joint keyframes, four cameras and an editable Blender scene. Review the output at `/animation`, or reproduce locally with the bounded CPU renderer. [Animation Engine](docs/animation-engine-v39.md).
+
+### V3.9.1 — Cinematic refinement
+Native 24 fps, improved wrist and foot placement, original V2 assets, and CPU OIDN denoising. Both scene revisions remain available in Animation Studio; [quality refinement notes](docs/animation-cinematic-v391.md).

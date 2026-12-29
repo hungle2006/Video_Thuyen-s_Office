@@ -145,6 +145,7 @@ test(
       assert.equal(b.characters[0].referenceReceipts[0].sha256, ref.sha256);
       const catalog=await cw('animation_catalog');
       assert.equal(catalog.scenes[0].frames,180);
+      assert.equal(catalog.scenes[1].frames,360);
       const preview=await cw('animation_verify',{sceneId:'energy-cell-v1'});
       assert.equal(preview.technical.frameCount,180);
       assert.equal(preview.productionReady,false);
@@ -172,6 +173,18 @@ test(
       assert.equal(animation.payload.previewManifestSha256,preview.manifestSha256);
       assert.equal(animation.executionAuthorized,false);
       assert.equal(animation.approved,false);
+      const high=await cw('animation_verify',{sceneId:'energy-cell-cinematic-v1'});
+      assert.equal(high.technical.frameCount,360);
+      const higherPlan=await cw('animation_plan',{sceneId:'energy-cell-cinematic-v1'});
+      assert.equal(higherPlan.payload.bibleSha256,b.sha256);
+      assert.equal(higherPlan.payload.previewManifestSha256,high.manifestSha256);
+      assert.equal(higherPlan.executionAuthorized,false);
+      assert.notEqual(higherPlan.sha256,animation.sha256);
+      const highApi=await fetch(base+'/api/v3/animation-pack/energy-cell-cinematic-v1',{headers:{authorization:'Bearer '+owner}});
+      assert.equal(highApi.status,200);
+      assert.equal((await highApi.json()).manifestSha256,high.manifestSha256);
+      assert.equal((await fetch(base+'/animation-assets/cinematic/energy-cell-preview.mp4')).status,200);
+
       assert.equal((await raw('/api/v3/owner/approve_series_bible', args)).status, 400);
       // The approved bible must remain pinned even when a newer profile exists.
       await tool('save_character_profile', {

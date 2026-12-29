@@ -5,7 +5,7 @@ import {verifyAsset} from './media.js';
 import {catalog} from './planning/catalog.js';
 import {setPlan,recordSource,requireSources,requireSource,delivery} from './planning/plan.js';
 import {verifyArtVersion,verifyPinnedArtPack,isArtAction,artAction} from './art/pack.js';
-import {verifyAnimationPack,animationAction,isAnimationAction} from './animation/pack.js';
+import {verifyAnimationVersion,animationAction,isAnimationAction} from './animation/pack.js';
 import {approveBible,approveSeriesPlan,checkpoint,bibleSnapshot} from './series/continuity.js';
 import {factoryOperation,approveFactory} from './factory/intake.js';
 import {queueStill} from './planning/still-job.js';
@@ -13,7 +13,7 @@ import {mime} from './security.js';
 const owners={record_cost:c.ledger,approve_shot:c.approveShot,approve_final:c.finalize,create_project:p.createProject,retry_job:c.retryJob,set_production_plan:setPlan,record_source:recordSource,render_still:queueStill,approve_factory_plan:approveFactory,approve_series_bible:(s,a)=>approveBible(s,p.accessibleProject(s,null,a.projectId),a),approve_series_plan:(s,a)=>approveSeriesPlan(s,p.accessibleProject(s,null,a.projectId),a),series_checkpoint:(s,a)=>checkpoint(s,p.accessibleProject(s,null,a.projectId),a),factory_workspace:(s,a)=>p.recurring(s,'owner_factory',a,null,()=>factoryOperation(s,p.accessibleProject(s,null,a.projectId),a))};
 export function createOwnerApi({view,tx,dir,json,body}){
  return async function ownerApi(req,res,path){
-  if(req.method==='GET'&&path==='/api/v3/animation-pack'){json(res,200,await verifyAnimationPack());return true;}
+  if(req.method==='GET'&&(path==='/api/v3/animation-pack'||path.startsWith('/api/v3/animation-pack/'))){const id=path==='/api/v3/animation-pack'?undefined:path.slice('/api/v3/animation-pack/'.length);json(res,200,await verifyAnimationVersion(id));return true;}
   if(req.method==='GET'&&(path==='/api/v3/art-pack'||path.startsWith('/api/v3/art-pack/'))){const id=path==='/api/v3/art-pack'?undefined:path.slice('/api/v3/art-pack/'.length);json(res,200,await verifyArtVersion(id));return true;}
   if(req.method==='GET'&&path==='/api/v3/state'){json(res,200,view());return true;}
   if(req.method==='GET'&&path==='/api/v3/pipelines'){json(res,200,{pipelines:catalog});return true;}
