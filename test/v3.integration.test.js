@@ -24,7 +24,7 @@ test('V3 authenticated MCP, approval, media upload, evidence, assembly and stale
   assert.equal((await raw('/mcp','POST',{},'bad')).status,401);
   assert.equal((await raw('/mcp','POST',{},ai,{origin:'https://evil.example'})).status,403);
   assert.equal((await rpc('initialize',{protocolVersion:'2025-11-25'})).serverInfo.name,'thuyens-office');
-  assert.equal((await rpc('tools/list')).tools.length,23);
+  assert.equal((await rpc('tools/list')).tools.length,24);
   assert.equal((await fetch(base+'/api/state')).status,401);
   assert.equal((await raw('/api/state','GET',undefined,ai)).status,403);
   assert.ok((await raw('/api/state')).headers.get('x-request-id'));

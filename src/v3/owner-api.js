@@ -4,9 +4,10 @@ import * as p from './production.js';
 import {verifyAsset} from './media.js';
 import {catalog} from './planning/catalog.js';
 import {setPlan,recordSource,requireSources,requireSource,delivery} from './planning/plan.js';
+import {factoryOperation,approveFactory} from './factory/intake.js';
 import {queueStill} from './planning/still-job.js';
 import {mime} from './security.js';
-const owners={record_cost:c.ledger,approve_shot:c.approveShot,approve_final:c.finalize,create_project:p.createProject,retry_job:c.retryJob,set_production_plan:setPlan,record_source:recordSource,render_still:queueStill};
+const owners={record_cost:c.ledger,approve_shot:c.approveShot,approve_final:c.finalize,create_project:p.createProject,retry_job:c.retryJob,set_production_plan:setPlan,record_source:recordSource,render_still:queueStill,approve_factory_plan:approveFactory,factory_workspace:(s,a)=>p.recurring(s,'owner_factory',a,null,()=>factoryOperation(s,p.accessibleProject(s,null,a.projectId),a))};
 export function createOwnerApi({view,tx,dir,json,body}){
  return async function ownerApi(req,res,path){
   if(req.method==='GET'&&path==='/api/v3/state'){json(res,200,view());return true;}
@@ -36,6 +37,7 @@ export function createOwnerApi({view,tx,dir,json,body}){
    }
    if(Object.hasOwn(owners,op[1])){
     const a=await body(req),s=view();
+    if(op[1]==='factory_workspace'&&['catalog','list','get'].includes(a.action)){json(res,200,factoryOperation(s,p.accessibleProject(s,null,a.projectId),a));return true;}
     // Re-check actual bytes at the final human gate, not just on download.
     if(op[1]==='approve_shot'){
      const e=c.find(s.episodes,a.episodeId),shot=c.find(e.shots,a.shotId),v=c.find(shot.versions,a.versionId);

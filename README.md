@@ -125,3 +125,12 @@ và xuất hồ sơ bàn giao có SHA-256. Giữ nguyên 23 MCP tools (thêm tù
 `pipelineId` khi tạo tập), Firebase/R2/Queue và các cổng duyệt. Không tự gọi
 model, tải stock, sinh nhạc hay đăng video. Xem [đối chiếu OpenMontage và hướng
 dẫn đầy đủ](docs/openmontage-inspired-v35.md).
+
+## V3.6 — Factory Specify / Clarify
+
+Mở `/factory` bằng owner token. Một bộ điều phối kế hoạch chung cho Dot và xưởng:
+10 repo tham khảo, yêu cầu thiếu được làm rõ, nguồn có ghi chú và chỉ số tự báo
+cáo, kế hoạch theo nhánh video/podcast/social, duyệt hash và nối vào tập phim.
+23 công cụ MCP cũ giữ nguyên nghĩa, thêm `factory_workspace` (chỉ lập kế hoạch
+và lưu nguồn trong project, không thực thi model). Đọc [Specify/Clarify và
+đối chiếu 10 repo](docs/factory-v36-specify-clarify.md).

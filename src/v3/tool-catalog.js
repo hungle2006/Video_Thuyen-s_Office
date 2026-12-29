@@ -5,9 +5,11 @@ const schema=(properties,required=Object.keys(properties))=>({type:'object',prop
 const arr=items=>({type:'array',items});
 const shot=schema({duration:integer,prompt:string,acceptance:string});
 const issue=schema({startMs:integer,endMs:integer,severity:string,evidence:string,correction:string,category:string,confidence:integer},['startMs','endMs','severity','evidence','correction']);
+const brief=schema({topic:string,goal:string,audience:string,deliverables:arr(string),channel:string,tone:string,sourcePolicy:string,language:string,durationSeconds:integer},[]);
+const factoryEvidence=schema({url:string,claim:string,note:string,observedAt:string,views:integer,baselineViews:integer},['url','claim','note','observedAt']);
 const episodeId={episodeId:string},projectId={projectId:string},versionId={...episodeId,shotId:string,versionId:string};
 export const defs={
- create_episode:['Create episode in a project; optional requestId deduplicates retries','memory',schema({title:string,series:string,projectId:string,script:string,budgetCredits:integer,budgetUsdMicros:integer,shots:arr(shot),pipelineId:string,requestId:string},['title','series','script','budgetCredits','shots'])],
+ create_episode:['Create episode in a project; optional requestId deduplicates retries','memory',schema({title:string,series:string,projectId:string,script:string,budgetCredits:integer,budgetUsdMicros:integer,shots:arr(shot),pipelineId:string,factoryCampaignId:string,requestId:string},['title','series','script','budgetCredits','shots'])],
  list_episodes:['List accessible project episodes','read',schema({projectId:string,limit:integer,offset:integer},[])],
  get_episode:['Read script, shot versions, budget and memory','read',schema(episodeId)],
  save_memory:['Append timestamped world-state or production evidence; optional requestId deduplicates retries','memory',schema({...episodeId,kind:string,note:string,requestId:string},['episodeId','kind','note'])],
@@ -30,6 +32,7 @@ export const defs={
  get_production_cost:['Read actual manual ledger totals; no external spending','read',schema(episodeId)],
  assemble_video:['Queue assembly of owner-approved versions only','jobs',schema(episodeId)],
  list_events:['Read recent audit events','read',schema(episodeId)],
+ factory_workspace:['Project-scoped Specify/Clarify, evidence and workflow planning. Actions catalog/list/get/create/clarify/add_evidence; no provider calls or approval','memory',schema({projectId:string,action:string,campaignId:string,expectedRevision:integer,brief,evidence:factoryEvidence,requestId:string},['projectId','action'])],
 };
 export function validate(a,sch,path='Arguments'){
  const t=sch.type; requireThat(t==='object'?a&&typeof a==='object'&&!Array.isArray(a):t==='array'?Array.isArray(a):t==='integer'?Number.isSafeInteger(a):typeof a===t,'Invalid '+path);

@@ -65,7 +65,7 @@ const app=http.createServer(async(req,res)=>{
       }));
     }
     if(req.method==='GET'&&path.startsWith('/api/')) return json(res,404,{error:'API không tồn tại'});
-    const files={'/':'index.html','/app.js':'app.js','/styles.css':'styles.css','/v3':'v3.html','/v3.js':'v3.js'};
+    const files={'/':'index.html','/app.js':'app.js','/styles.css':'styles.css','/v3':'v3.html','/v3.js':'v3.js','/factory':'factory.html','/factory.js':'factory.js'};
     if(req.method!=='GET'||!files[path]) return json(res,404,{error:'Không tìm thấy'});
     const target=resolve(publicDir,files[path]);
     const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css'}[extname(target)];

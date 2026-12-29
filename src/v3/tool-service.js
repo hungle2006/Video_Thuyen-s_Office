@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises';
 import * as c from './core.js';
 import * as p from './production.js';
 import {verifyAsset} from './media.js';
+import {factoryOperation,approvedFactory} from './factory/intake.js';
 import {buildPlan,requireSources} from './planning/plan.js';
 import {defs,validate} from './tool-catalog.js';
 
@@ -22,7 +23,7 @@ export function createToolService({dir,view,tx,cfg,checkedHealth}){
   const project=Object.hasOwn(a,'projectId')?p.accessibleProject(s,scope,a.projectId):null;
   const mutateTool=fn=>tx(s=>p.recurring(s,name,a,scope,()=>{const out=fn(s);if(out?.id)c.event(s,'mcp.mutated',{episodeId:e?.id??(name==='create_episode'?out.id:undefined),requestId,tool:name});return out;}));
   switch(name){
-   case 'create_episode':return mutateTool(s=>{const project=p.chooseEpisodeProject(s,a,scope),e=c.episode(s,a);e.projectId=project.id;if(a.pipelineId!==undefined)e.productionPlan=buildPlan(e,{pipelineId:a.pipelineId});return e;});
+   case 'create_episode':return mutateTool(s=>{const project=p.chooseEpisodeProject(s,a,scope),e=c.episode(s,a);e.projectId=project.id;if(a.factoryCampaignId!==undefined){e.factoryHandoff=approvedFactory(s,project.id,a.factoryCampaignId);c.requireThat(e.budgetUsdMicros===0&&e.shots.reduce((n,x)=>n+x.duration,0)===e.factoryHandoff.durationSeconds,'Campaign duration or free-only budget mismatch');}if(a.pipelineId!==undefined)e.productionPlan=buildPlan(e,{pipelineId:a.pipelineId});return e;});
    case 'list_episodes':{const rows=s.episodes.filter(e=>(!scope||scope.has(e.projectId))&&(!project||e.projectId===project.id)).map(({id,title,series,phase,projectId})=>({id,title,series,phase,projectId}));return a.limit===undefined&&a.offset===undefined?rows.slice(0,100):page(a,rows);}
    case 'list_projects':return s.projects.filter(x=>!scope||scope.has(x.id)).map(({id,title,createdAt})=>({id,title,createdAt}));
    case 'get_episode':return e;
@@ -43,6 +44,7 @@ export function createToolService({dir,view,tx,cfg,checkedHealth}){
    case 'compare_video_versions':{const shot=c.find(e.shots,a.shotId),v=c.find(shot.versions,a.versionId),w=c.find(shot.versions,a.otherVersionId);return {shotId:shot.id,first:{versionId:v.id,assetId:v.assetId,status:v.status,metadata:c.find(s.assets,v.assetId).info},second:{versionId:w.id,assetId:w.assetId,status:w.status,metadata:c.find(s.assets,w.assetId).info},visualComparison:'not_performed'};}
    case 'create_revision_package':{const shot=c.find(e.shots,a.shotId),v=c.find(shot.versions,a.versionId);c.requireThat(shot.versions.at(-1).id===v.id&&v.status==='revision'&&v.review,'Current revision findings required');return {episodeId:e.id,shotId:shot.id,versionId:v.id,assetId:v.assetId,review:v.review,productionPackageSha256:p.approvedPackage(e).sha256,externalSpendingAuthorized:false};}
    case 'get_production_cost':return p.costReport(e);
+   case 'factory_workspace':{if(['catalog','list','get'].includes(a.action))return factoryOperation(s,project,a);return tx(s=>p.recurring(s,name,a,scope,()=>factoryOperation(s,p.accessibleProject(s,scope,a.projectId),a)));}
    case 'list_events':return s.events.filter(x=>x.episodeId===e.id).slice(-100);
   }
  }
