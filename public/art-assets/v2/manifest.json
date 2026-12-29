@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "packId": "miko-luna-3d-v2",
+  "style": "original cinematic 3D, family-friendly",
+  "renderer": "Blender 4.3.2 Cycles CPU",
+  "originalAssets": true,
+  "externalProviders": false,
+  "humanArtApproval": false,
+  "glbSha256": "3ed9484479ecf676aa5e78231ad194525fc5e7dc08585fd73263b34bd28b2f55",
+  "glbBytes": 3369976,
+  "assets": [
+    {
+      "name": "miko-luna-hero.jpg",
+      "bytes": 294531,
+      "sha256": "bfc1ce5190e4e1183afcc07c04b2a40bcae13b905028ceb37497cc055985a00d"
+    },
+    {
+      "name": "turnaround-sheet.jpg",
+      "bytes": 102448,
+      "sha256": "2d454c85bf00fab3ff380466877d9045c159f8f617dd34ed8f9ae9268f96f422"
+    },
+    {
+      "name": "expression-sheet.jpg",
+      "bytes": 275516,
+      "sha256": "af6613c22d0ef954de46bc7d08abbb2a32117f02de78b312b520d4b231a29850"
+    },
+    {
+      "name": "miko-luna-rig.glb.gz",
+      "bytes": 927713,
+      "sha256": "99b6bc10db2d1fa37b13690b51afbb70624425b4107eae4dc521549b1ff9a4c7"
+    },
+    {
+      "name": "rig-metadata.json",
+      "bytes": 1342,
+      "sha256": "c6886bbc60d6431e8f15d33730ce5267a34fc664b2644f9d1ad62fa839a87fc9"
+    },
+    {
+      "name": "expression-presets.json",
+      "bytes": 602,
+      "sha256": "970992dac59f905a34d680af8add8263d3d4f3b0dbd570478c40a788aed703c4"
+    }
+  ]
+}

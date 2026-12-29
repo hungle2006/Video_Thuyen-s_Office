@@ -6,6 +6,11 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { requireThat } from '../core.js';
 const dir = fileURLToPath(new URL('../../../public/art-assets/', import.meta.url));
+export const packIds = Object.freeze(['miko-luna-3d-v1','miko-luna-3d-v2']);
+export function artRoot(packId) {
+  requireThat(packIds.includes(packId),'Unknown bundled art pack');
+  return packId===packIds[0]?dir:resolve(dir,'v2');
+}
 export const names = Object.freeze([
   'miko-luna-hero.jpg', 'turnaround-sheet.jpg', 'expression-sheet.jpg',
   'miko-luna-rig.glb.gz', 'rig-metadata.json', 'expression-presets.json'
@@ -34,10 +39,10 @@ export function inspectGlb(buffer) {
   }
   return { version: g.asset.version, nodes: g.nodes.length, meshes: g.meshes.length, nodeNames: named };
 }
-export async function verifyArtPack(root = dir) {
+export async function verifyArtPack(root = dir, expectedId = packIds[0]) {
   const manifestBytes = await fixedRead(root, 'manifest.json', 128 * 1024);
   let m; try { m = JSON.parse(manifestBytes.toString('utf8')); } catch { requireThat(false, 'Invalid art manifest'); }
-  requireThat(m.schemaVersion === 1 && m.packId === 'miko-luna-3d-v1' && m.originalAssets === true && m.externalProviders === false && Array.isArray(m.assets) && m.assets.length === names.length, 'Invalid art pack manifest');
+  requireThat(m.schemaVersion === 1 && m.packId === expectedId && packIds.includes(expectedId) && m.originalAssets === true && m.externalProviders === false && Array.isArray(m.assets) && m.assets.length === names.length, 'Invalid art pack manifest');
   const assets = new Map();
   for (const r of m.assets) {
     requireThat(names.includes(r.name) && !assets.has(r.name) && hex(r.sha256) && Number.isSafeInteger(r.bytes), 'Invalid asset receipt');
@@ -51,13 +56,29 @@ export async function verifyArtPack(root = dir) {
   requireThat(hex(m.glbSha256) && hash(glb) === m.glbSha256 && glb.length === m.glbBytes, 'GLB decompressed hash mismatch');
   const rig = inspectGlb(glb); let meta, presets;
   try { meta = JSON.parse(assets.get('rig-metadata.json').toString()); presets = JSON.parse(assets.get('expression-presets.json').toString()); } catch { requireThat(false, 'Invalid rig metadata'); }
-  requireThat(meta.rigType === 'rigid_joint_hierarchy' && meta.characters.length === 2 && meta.characters.every(c => Array.isArray(c.joints) && c.joints.length >= 14 && c.joints.every(j => rig.nodeNames.has(j))), 'Rig metadata does not match GLB');
+  requireThat(meta.model === expectedId && meta.rigType === 'rigid_joint_hierarchy' && meta.characters.length === 2 && meta.characters.every(c => Array.isArray(c.joints) && c.joints.length >= 14 && c.joints.every(j => rig.nodeNames.has(j))), 'Rig metadata does not match GLB');
   const keys = ['happy','curious','worried','surprised','determined','sad'];
   requireThat(keys.every(k => Object.hasOwn(presets,k)) && Object.keys(presets).length === keys.length && meta.expressions.length === 6, 'Six authored expressions required');
   return { pack: m, manifestSha256: hash(manifestBytes), geometry: { version: rig.version, nodes: rig.nodes, meshes: rig.meshes }, rig: meta, presets, fileIntegrityVerified: true, humanArtApproval: false, motionModelEnabled: false };
 }
+export async function verifyArtVersion(packId=packIds[0]) {
+  return verifyArtPack(artRoot(packId),packId);
+}
+// Match the exact immutable manifest first, then verify every asset in that version.
+export async function verifyPinnedArtPack(sha256) {
+  requireThat(hex(sha256),'Art pack SHA-256 required');
+  for(const id of packIds) {
+    const root=artRoot(id), bytes=await fixedRead(root,'manifest.json',128*1024);
+    if(hash(bytes)===sha256) {
+      const result=await verifyArtPack(root,id);
+      requireThat(result.manifestSha256===sha256,'Art pack hash mismatch');
+      return result;
+    }
+  }
+  requireThat(false,'Art pack hash mismatch');
+}
 export function isArtAction(action) { return ['art_catalog','art_verify'].includes(action); }
 export async function artAction(a) {
-  requireThat(isArtAction(a.action) && Object.keys(a).every(k=>['action','projectId'].includes(k)), 'Unsupported art action');
-  return verifyArtPack();
+  requireThat(isArtAction(a.action) && Object.keys(a).every(k=>['action','projectId','packId'].includes(k)), 'Unsupported art action');
+  return verifyArtVersion(a.packId);
 }

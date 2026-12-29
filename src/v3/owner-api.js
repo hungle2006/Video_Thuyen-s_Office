@@ -4,7 +4,7 @@ import * as p from './production.js';
 import {verifyAsset} from './media.js';
 import {catalog} from './planning/catalog.js';
 import {setPlan,recordSource,requireSources,requireSource,delivery} from './planning/plan.js';
-import {verifyArtPack,isArtAction,artAction} from './art/pack.js';
+import {verifyArtVersion,verifyPinnedArtPack,isArtAction,artAction} from './art/pack.js';
 import {approveBible,approveSeriesPlan,checkpoint,bibleSnapshot} from './series/continuity.js';
 import {factoryOperation,approveFactory} from './factory/intake.js';
 import {queueStill} from './planning/still-job.js';
@@ -12,7 +12,7 @@ import {mime} from './security.js';
 const owners={record_cost:c.ledger,approve_shot:c.approveShot,approve_final:c.finalize,create_project:p.createProject,retry_job:c.retryJob,set_production_plan:setPlan,record_source:recordSource,render_still:queueStill,approve_factory_plan:approveFactory,approve_series_bible:(s,a)=>approveBible(s,p.accessibleProject(s,null,a.projectId),a),approve_series_plan:(s,a)=>approveSeriesPlan(s,p.accessibleProject(s,null,a.projectId),a),series_checkpoint:(s,a)=>checkpoint(s,p.accessibleProject(s,null,a.projectId),a),factory_workspace:(s,a)=>p.recurring(s,'owner_factory',a,null,()=>factoryOperation(s,p.accessibleProject(s,null,a.projectId),a))};
 export function createOwnerApi({view,tx,dir,json,body}){
  return async function ownerApi(req,res,path){
-  if(req.method==='GET'&&path==='/api/v3/art-pack'){json(res,200,await verifyArtPack());return true;}
+  if(req.method==='GET'&&(path==='/api/v3/art-pack'||path.startsWith('/api/v3/art-pack/'))){const id=path==='/api/v3/art-pack'?undefined:path.slice('/api/v3/art-pack/'.length);json(res,200,await verifyArtVersion(id));return true;}
   if(req.method==='GET'&&path==='/api/v3/state'){json(res,200,view());return true;}
   if(req.method==='GET'&&path==='/api/v3/pipelines'){json(res,200,{pipelines:catalog});return true;}
   const deliveryPath=path.match(/^\/api\/v3\/delivery\/([\w-]+)$/);
@@ -22,7 +22,7 @@ export function createOwnerApi({view,tx,dir,json,body}){
    if(mime(req)!=='application/json'){json(res,415,{error:'JSON required'});return true;}
    if(['preview_spec','approve_spec','reseal_spec'].includes(op[1])){
     const a=await body(req),snapshot=structuredClone(view()),e=c.find(snapshot.episodes,a.episodeId);
-    if(e.seriesHandoff?.artPackSha256)c.requireThat((await verifyArtPack()).manifestSha256===e.seriesHandoff.artPackSha256,'Art pack hash mismatch');
+    if(e.seriesHandoff?.artPackSha256)await verifyPinnedArtPack(e.seriesHandoff.artPackSha256);
     const draft=e.phase==='draft';
     if(draft)c.gate(snapshot,{...a,confirmed:true});
     else c.requireThat(e.phase==='production'&&!e.approvedPackage,'No legacy spec to reseal');
@@ -42,9 +42,9 @@ export function createOwnerApi({view,tx,dir,json,body}){
    if(Object.hasOwn(owners,op[1])){
     const a=await body(req),s=view();
     if(op[1]==='factory_workspace'&&isArtAction(a.action)){p.accessibleProject(s,null,a.projectId);json(res,200,await artAction(a));return true;}
-    if(op[1]==='factory_workspace'&&a.action==='series_set_bible'&&a.bible?.artPackSha256!==undefined){c.requireThat((await verifyArtPack()).manifestSha256===a.bible.artPackSha256,'Art pack hash mismatch');}
+    if(op[1]==='factory_workspace'&&a.action==='series_set_bible'&&a.bible?.artPackSha256!==undefined){await verifyPinnedArtPack(a.bible.artPackSha256);}
     if(op[1]==='factory_workspace'&&['catalog','list','get','series_get','series_get_plan'].includes(a.action)){json(res,200,factoryOperation(s,p.accessibleProject(s,null,a.projectId),a));return true;}
-    if(op[1]==='approve_series_bible'){const bible=bibleSnapshot(p.accessibleProject(s,null,a.projectId));if(bible?.artPackSha256)c.requireThat((await verifyArtPack()).manifestSha256===bible.artPackSha256,'Art pack hash mismatch');c.requireThat(bible&&bible.sha256===a.expectedSha256,'Bible hash changed');for(const pin of bible.characters)for(const r of pin.referenceReceipts){const asset=c.find(s.assets,r.assetId);c.requireThat(asset.sha256===r.sha256&&asset.bytes===r.bytes,'Pinned character image changed');await verifyAsset(dir,asset);}}
+    if(op[1]==='approve_series_bible'){const bible=bibleSnapshot(p.accessibleProject(s,null,a.projectId));if(bible?.artPackSha256)await verifyPinnedArtPack(bible.artPackSha256);c.requireThat(bible&&bible.sha256===a.expectedSha256,'Bible hash changed');for(const pin of bible.characters)for(const r of pin.referenceReceipts){const asset=c.find(s.assets,r.assetId);c.requireThat(asset.sha256===r.sha256&&asset.bytes===r.bytes,'Pinned character image changed');await verifyAsset(dir,asset);}}
     if(op[1]==='series_checkpoint'){const e=c.find(s.episodes,a.episodeId);c.requireThat(e.projectId===a.projectId&&e.phase==='final','Final episode required');const asset=c.find(s.assets,e.final.assetId);c.requireThat(asset.sha256===a.expectedFinalSha256,'Final SHA changed');await verifyAsset(dir,asset);}
     // Re-check actual bytes at the final human gate, not just on download.
     if(op[1]==='approve_shot'){

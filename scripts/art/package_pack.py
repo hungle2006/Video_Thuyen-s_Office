@@ -27,6 +27,6 @@ names=['miko-luna-hero.jpg','turnaround-sheet.jpg','expression-sheet.jpg','miko-
 meta=json.loads((source/'rig-metadata.json').read_text());assets=[]
 for n in names:
     data=(dest/n).read_bytes();assets.append({'name':n,'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()})
-m={'schemaVersion':1,'packId':'miko-luna-3d-v1','style':'original cinematic 3D, family-friendly','renderer':'Blender '+meta['tool']+' Cycles CPU','originalAssets':True,'externalProviders':False,'humanArtApproval':False,'glbSha256':hashlib.sha256(raw).hexdigest(),'glbBytes':len(raw),'assets':assets}
+m={'schemaVersion':1,'packId':meta['model'],'style':'original cinematic 3D, family-friendly','renderer':'Blender '+meta['tool']+' Cycles CPU','originalAssets':True,'externalProviders':False,'humanArtApproval':False,'glbSha256':hashlib.sha256(raw).hexdigest(),'glbBytes':len(raw),'assets':assets}
 (dest/'manifest.json').write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
 print('Pack SHA256:',hashlib.sha256((dest/'manifest.json').read_bytes()).hexdigest())

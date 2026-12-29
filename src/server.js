@@ -66,8 +66,12 @@ const app=http.createServer(async(req,res)=>{
       }));
     }
     if(req.method==='GET'&&path.startsWith('/api/')) return json(res,404,{error:'API không tồn tại'});
-    if(req.method==='GET'&&path==='/art-assets/miko-luna-rig.glb'){const b=await readFile(resolve(publicDir,'art-assets/miko-luna-rig.glb.gz'));res.writeHead(200,{'content-type':'model/gltf-binary','content-encoding':'gzip','x-content-type-options':'nosniff'});return res.end(b);}
-    if(req.method==='GET'&&path.startsWith('/art-assets/')){const name=path.slice('/art-assets/'.length);if(packFiles.includes(name)&&!name.endsWith('.gz')){const b=await readFile(resolve(publicDir,'art-assets',name));res.writeHead(200,{'content-type':name.endsWith('.jpg')?'image/jpeg':'application/json','x-content-type-options':'nosniff'});return res.end(b);}}
+    if(req.method==='GET'&&path.startsWith('/art-assets/')){
+      const rest=path.slice('/art-assets/'.length), v2=rest.startsWith('v2/'), name=v2?rest.slice(3):rest;
+      const base=v2?resolve(publicDir,'art-assets','v2'):resolve(publicDir,'art-assets');
+      if(name==='miko-luna-rig.glb'){const b=await readFile(resolve(base,'miko-luna-rig.glb.gz'));res.writeHead(200,{'content-type':'model/gltf-binary','content-encoding':'gzip','x-content-type-options':'nosniff'});return res.end(b);}
+      if(packFiles.includes(name)&&!name.endsWith('.gz')){const b=await readFile(resolve(base,name));res.writeHead(200,{'content-type':name.endsWith('.jpg')?'image/jpeg':'application/json','x-content-type-options':'nosniff'});return res.end(b);}
+    }
     const files={'/':'index.html','/app.js':'app.js','/styles.css':'styles.css','/v3':'v3.html','/v3.js':'v3.js','/factory':'factory.html','/factory.js':'factory.js','/series':'series.html','/series.js':'series.js','/art':'art.html','/art.js':'art.js'};
     if(req.method!=='GET'||!files[path]) return json(res,404,{error:'Không tìm thấy'});
     const target=resolve(publicDir,files[path]);

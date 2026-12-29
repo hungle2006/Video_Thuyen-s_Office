@@ -117,8 +117,18 @@ test(
         );
       const cw = (action, extra = {}, fail = false) =>
         tool('factory_workspace', { projectId, action, ...extra }, fail);
-      const art = await cw('art_verify');
-    assert.ok(art.fileIntegrityVerified);
+      const v1 = await cw('art_verify');
+      const art = await cw('art_verify',{packId:'miko-luna-3d-v2'});
+      assert.ok(art.fileIntegrityVerified);
+      assert.notEqual(art.manifestSha256,v1.manifestSha256);
+      const ownerArt=await fetch(base+'/api/v3/art-pack/miko-luna-3d-v2',{headers:{authorization:'Bearer '+owner}});
+      assert.equal(ownerArt.status,200);
+      assert.equal((await ownerArt.json()).manifestSha256,art.manifestSha256);
+      assert.equal((await fetch(base+'/api/v3/art-pack/miko-luna-3d-v2')).status,401);
+      assert.equal((await fetch(base+'/api/v3/art-pack/unknown',{headers:{authorization:'Bearer '+owner}})).status,400);
+      const model=await fetch(base+'/art-assets/v2/miko-luna-rig.glb');assert.equal(model.status,200);
+      assert.equal(Buffer.from(await model.arrayBuffer()).subarray(0,4).toString(),'glTF');
+
     const b = await cw('series_set_bible', {
         expectedRevision: 0,
         bible: {

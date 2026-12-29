@@ -150,3 +150,6 @@ Mở `/art` để xem hai robot nguyên bản Miko/Luna, 3 góc nhìn, 6 biểu 
 series bible có thể khóa `artPackSha256` đã xác minh. Blender Cycles CPU,
 không gọi provider trả phí; bản mẫu chưa phải video diễn xuất hoàn chỉnh.
 Xem [Art Studio 3D](docs/art-studio-v38.md).
+
+### V3.8.1 — Cinematic art proposal (V2)
+The editable, original Miko & Luna robots now have richer materials, face controls and hand details, with a new cinematic workshop. The Art Studio selector shows V1 and V2 independently: existing V1 hashes remain unchanged, and V2 must be explicitly pinned and reviewed. [Build and review notes](docs/art-studio-v381.md).
