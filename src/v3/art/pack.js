@@ -75,6 +75,8 @@ export async function verifyPinnedArtPack(sha256) {
       return result;
     }
   }
+  const other=await (await import('../characters/pack.js')).verifyCharacterPin(sha256);
+  if(other)return other;
   requireThat(false,'Art pack hash mismatch');
 }
 export function isArtAction(action) { return ['art_catalog','art_verify'].includes(action); }

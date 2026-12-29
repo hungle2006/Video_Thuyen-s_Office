@@ -1,5 +1,6 @@
 import http from 'node:http';
 import {packFiles} from './v3/art/pack.js';
+import {characterFiles} from './v3/characters/pack.js';
 import {createV3} from './v3/gateway.js';
 import {config,role,validateOrigin,rateLimiter,mime} from './v3/security.js';
 import {InputError} from './v3/core.js';
@@ -73,7 +74,8 @@ const app=http.createServer(async(req,res)=>{
       if(packFiles.includes(name)&&!name.endsWith('.gz')){const b=await readFile(resolve(base,name));res.writeHead(200,{'content-type':name.endsWith('.jpg')?'image/jpeg':'application/json','x-content-type-options':'nosniff'});return res.end(b);}
     }
     if(req.method==='GET'&&path==='/animation-assets/energy-cell-preview.mp4'){const b=await readFile(resolve(publicDir,'animation-assets','energy-cell-preview.mp4'));res.writeHead(200,{'content-type':'video/mp4','content-length':b.length,'x-content-type-options':'nosniff'});return res.end(b);}
-    const files={'/':'index.html','/app.js':'app.js','/styles.css':'styles.css','/v3':'v3.html','/v3.js':'v3.js','/factory':'factory.html','/factory.js':'factory.js','/series':'series.html','/series.js':'series.js','/art':'art.html','/art.js':'art.js','/animation':'animation.html','/animation.js':'animation.js'};
+    if(req.method==='GET'&&path.startsWith('/character-assets/')){const name=path.slice('/character-assets/'.length);if(name==='character-families.glb'){const b=await readFile(resolve(publicDir,'character-assets','character-families.glb.gz'));res.writeHead(200,{'content-type':'model/gltf-binary','content-encoding':'gzip','x-content-type-options':'nosniff'});return res.end(b);}if(characterFiles.includes(name)&&!name.endsWith('.gz')){const b=await readFile(resolve(publicDir,'character-assets',name));res.writeHead(200,{'content-type':name.endsWith('.jpg')?'image/jpeg':'application/json','x-content-type-options':'nosniff'});return res.end(b);}}
+    const files={'/':'index.html','/app.js':'app.js','/styles.css':'styles.css','/v3':'v3.html','/v3.js':'v3.js','/factory':'factory.html','/factory.js':'factory.js','/series':'series.html','/series.js':'series.js','/art':'art.html','/art.js':'art.js','/animation':'animation.html','/animation.js':'animation.js','/characters':'characters.html','/characters.js':'characters.js'};
     if(req.method!=='GET'||!files[path]) return json(res,404,{error:'Không tìm thấy'});
     const target=resolve(publicDir,files[path]);
     const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css'}[extname(target)];

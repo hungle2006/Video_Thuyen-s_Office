@@ -4,6 +4,7 @@ import * as p from './production.js';
 import {verifyAsset} from './media.js';
 import {verifyPinnedArtPack,artAction,isArtAction} from './art/pack.js';
 import {animationAction,isAnimationAction} from './animation/pack.js';
+import {characterAction,isCharacterAction} from './characters/drama.js';
 import {bindSeriesEpisode} from './series/continuity.js';
 import {factoryOperation,approvedFactory} from './factory/intake.js';
 import {buildPlan,requireSources} from './planning/plan.js';
@@ -47,7 +48,7 @@ export function createToolService({dir,view,tx,cfg,checkedHealth}){
    case 'compare_video_versions':{const shot=c.find(e.shots,a.shotId),v=c.find(shot.versions,a.versionId),w=c.find(shot.versions,a.otherVersionId);return {shotId:shot.id,first:{versionId:v.id,assetId:v.assetId,status:v.status,metadata:c.find(s.assets,v.assetId).info},second:{versionId:w.id,assetId:w.assetId,status:w.status,metadata:c.find(s.assets,w.assetId).info},visualComparison:'not_performed'};}
    case 'create_revision_package':{const shot=c.find(e.shots,a.shotId),v=c.find(shot.versions,a.versionId);c.requireThat(shot.versions.at(-1).id===v.id&&v.status==='revision'&&v.review,'Current revision findings required');return {episodeId:e.id,shotId:shot.id,versionId:v.id,assetId:v.assetId,review:v.review,productionPackageSha256:p.approvedPackage(e).sha256,externalSpendingAuthorized:false};}
    case 'get_production_cost':return p.costReport(e);
-   case 'factory_workspace':{if(isArtAction(a.action))return artAction(a);if(isAnimationAction(a.action))return animationAction(project,a);if(a.action==='series_set_bible'&&a.bible?.artPackSha256!==undefined)await verifyPinnedArtPack(a.bible.artPackSha256);if(['catalog','list','get','series_get','series_get_plan'].includes(a.action))return factoryOperation(s,project,a);return tx(s=>p.recurring(s,name,a,scope,()=>factoryOperation(s,p.accessibleProject(s,scope,a.projectId),a)));}
+   case 'factory_workspace':{if(isArtAction(a.action))return artAction(a);if(isAnimationAction(a.action))return animationAction(project,a);if(isCharacterAction(a.action))return characterAction(project,a);if(a.action==='series_set_bible'&&a.bible?.artPackSha256!==undefined)await verifyPinnedArtPack(a.bible.artPackSha256);if(['catalog','list','get','series_get','series_get_plan'].includes(a.action))return factoryOperation(s,project,a);return tx(s=>p.recurring(s,name,a,scope,()=>factoryOperation(s,p.accessibleProject(s,scope,a.projectId),a)));}
    case 'list_events':return s.events.filter(x=>x.episodeId===e.id).slice(-100);
   }
  }

@@ -7,6 +7,7 @@ const shot=schema({duration:integer,prompt:string,acceptance:string});
 const issue=schema({startMs:integer,endMs:integer,severity:string,evidence:string,correction:string,category:string,confidence:integer},['startMs','endMs','severity','evidence','correction']);
 const brief=schema({topic:string,goal:string,audience:string,deliverables:arr(string),channel:string,tone:string,sourcePolicy:string,language:string,durationSeconds:integer},[]);
 const bible=schema({title:string,premise:string,visualStyle:string,setting:string,audience:string,initialWorldState:string,characters:arr(schema({characterId:string,versionId:string})),artPackSha256:string},['title','premise','visualStyle','setting','audience','initialWorldState','characters']);
+const dramaBrief=schema({templateId:string,durationSeconds:integer,language:string,audience:string},[]);
 const serialPlan=schema({title:string,synopsis:string,script:string,shots:arr(shot),endingIntent:string});
 const factoryEvidence=schema({url:string,claim:string,note:string,observedAt:string,views:integer,baselineViews:integer},['url','claim','note','observedAt']);
 const episodeId={episodeId:string},projectId={projectId:string},versionId={...episodeId,shotId:string,versionId:string};
@@ -34,7 +35,7 @@ export const defs={
  get_production_cost:['Read actual manual ledger totals; no external spending','read',schema(episodeId)],
  assemble_video:['Queue assembly of owner-approved versions only','jobs',schema(episodeId)],
  list_events:['Read recent audit events','read',schema(episodeId)],
- factory_workspace:['Project-scoped Specify/Clarify, evidence and workflow planning. Actions catalog/list/get/create/clarify/add_evidence, series_get/series_get_plan/series_set_bible/series_plan, art_catalog/art_verify, animation_catalog/animation_verify/animation_plan; no provider calls or approval','memory',schema({projectId:string,action:string,campaignId:string,expectedRevision:integer,brief,evidence:factoryEvidence,bible,episodePlan:serialPlan,planId:string,packId:string,sceneId:string,requestId:string},['projectId','action'])],
+ factory_workspace:['Project-scoped Specify/Clarify, evidence and workflow planning. Actions catalog/list/get/create/clarify/add_evidence, series_get/series_get_plan/series_set_bible/series_plan, art_catalog/art_verify, animation_catalog/animation_verify/animation_plan, character_catalog/character_verify, drama_catalog/drama_clarify/drama_plan; no provider calls or approval','memory',schema({projectId:string,action:string,campaignId:string,expectedRevision:integer,brief,evidence:factoryEvidence,bible,episodePlan:serialPlan,planId:string,packId:string,sceneId:string,dramaBrief,requestId:string},['projectId','action'])],
 };
 export function validate(a,sch,path='Arguments'){
  const t=sch.type; requireThat(t==='object'?a&&typeof a==='object'&&!Array.isArray(a):t==='array'?Array.isArray(a):t==='integer'?Number.isSafeInteger(a):typeof a===t,'Invalid '+path);

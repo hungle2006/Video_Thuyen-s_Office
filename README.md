@@ -156,3 +156,6 @@ The editable, original Miko & Luna robots now have richer materials, face contro
 
 ## V3.9 — Animation Studio
 Original 15-second Miko & Luna V2 animation with actual rigid joint keyframes, four cameras and an editable Blender scene. Review the output at `/animation`, or reproduce locally with the bounded CPU renderer. [Animation Engine](docs/animation-engine-v39.md).
+
+## Character & Drama Studio (V4.0)
+Original articulated animal, fruit and household-object prototypes; six-beat Vietnamese 30–45 second drama templates and hash-pinned series planning. [Character & Drama Studio](docs/character-drama-v40.md).

@@ -6,6 +6,8 @@ import {catalog} from './planning/catalog.js';
 import {setPlan,recordSource,requireSources,requireSource,delivery} from './planning/plan.js';
 import {verifyArtVersion,verifyPinnedArtPack,isArtAction,artAction} from './art/pack.js';
 import {verifyAnimationPack,animationAction,isAnimationAction} from './animation/pack.js';
+import {verifyCharacterPack} from './characters/pack.js';
+import {characterAction,isCharacterAction,dramaCatalog} from './characters/drama.js';
 import {approveBible,approveSeriesPlan,checkpoint,bibleSnapshot} from './series/continuity.js';
 import {factoryOperation,approveFactory} from './factory/intake.js';
 import {queueStill} from './planning/still-job.js';
@@ -13,6 +15,8 @@ import {mime} from './security.js';
 const owners={record_cost:c.ledger,approve_shot:c.approveShot,approve_final:c.finalize,create_project:p.createProject,retry_job:c.retryJob,set_production_plan:setPlan,record_source:recordSource,render_still:queueStill,approve_factory_plan:approveFactory,approve_series_bible:(s,a)=>approveBible(s,p.accessibleProject(s,null,a.projectId),a),approve_series_plan:(s,a)=>approveSeriesPlan(s,p.accessibleProject(s,null,a.projectId),a),series_checkpoint:(s,a)=>checkpoint(s,p.accessibleProject(s,null,a.projectId),a),factory_workspace:(s,a)=>p.recurring(s,'owner_factory',a,null,()=>factoryOperation(s,p.accessibleProject(s,null,a.projectId),a))};
 export function createOwnerApi({view,tx,dir,json,body}){
  return async function ownerApi(req,res,path){
+  if(req.method==='GET'&&path==='/api/v3/character-pack'){json(res,200,await verifyCharacterPack());return true;}
+  if(req.method==='GET'&&path==='/api/v3/drama-templates'){json(res,200,{templates:dramaCatalog()});return true;}
   if(req.method==='GET'&&path==='/api/v3/animation-pack'){json(res,200,await verifyAnimationPack());return true;}
   if(req.method==='GET'&&(path==='/api/v3/art-pack'||path.startsWith('/api/v3/art-pack/'))){const id=path==='/api/v3/art-pack'?undefined:path.slice('/api/v3/art-pack/'.length);json(res,200,await verifyArtVersion(id));return true;}
   if(req.method==='GET'&&path==='/api/v3/state'){json(res,200,view());return true;}
@@ -43,6 +47,7 @@ export function createOwnerApi({view,tx,dir,json,body}){
    }
    if(Object.hasOwn(owners,op[1])){
     const a=await body(req),s=view();
+    if(op[1]==='factory_workspace'&&isCharacterAction(a.action)){json(res,200,await characterAction(p.accessibleProject(s,null,a.projectId),a));return true;}
     if(op[1]==='factory_workspace'&&isAnimationAction(a.action)){json(res,200,await animationAction(p.accessibleProject(s,null,a.projectId),a));return true;}
     if(op[1]==='factory_workspace'&&isArtAction(a.action)){p.accessibleProject(s,null,a.projectId);json(res,200,await artAction(a));return true;}
     if(op[1]==='factory_workspace'&&a.action==='series_set_bible'&&a.bible?.artPackSha256!==undefined){await verifyPinnedArtPack(a.bible.artPackSha256);}
