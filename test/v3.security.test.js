@@ -50,7 +50,7 @@ test('scope bound token cannot read or mutate another project, asset or job; leg
   const brief={topic:'Synthetic test',goal:'education',audience:'VN viewers',tone:'clear',channel:'tiktok',deliverables:['short_video'],sourcePolicy:'fiction',durationSeconds:5};
   const campaign=parse(await call('create',{brief,requestId:'factory-test'}));assert.equal(campaign.status,'ready_for_owner_review');assert.equal(campaign.constraints.budgetUsdMicros,0);
   assert.equal(parse(await call('create',{brief,requestId:'factory-test'})).campaignId,campaign.campaignId);
-  assert.equal((await call('get',{campaignId:campaign.campaignId},b.id)).isError,true);
+  assert.equal((await call('get',{campaignId:campaign.campaignId},b.id)).isError,true);assert.equal((await call('series_get',{},b.id)).isError,true);
   const other=parse(await call('create',{brief},b.id,owner));assert.equal((await call('get',{campaignId:other.campaignId})).isError,true);
   const createLinked={...args,series:a.title,projectId:a.id,factoryCampaignId:campaign.campaignId,shots:[{duration:5,prompt:'Test',acceptance:'Test'}]};
   assert.equal((await rpc('create_episode',createLinked)).isError,true);

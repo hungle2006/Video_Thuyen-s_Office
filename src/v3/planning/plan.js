@@ -15,6 +15,7 @@ export function buildPlan(e,a){
 }
 export function setPlan(s,a){
  const e=find(s.episodes,a.episodeId);requireThat(e.phase==='draft','Plan locked after spec approval');
+ if(e.seriesHandoff)requireThat(['character','story-short'].includes(a.pipelineId),'Serial animation pipeline required');
  requireThat(integer(a.expectedRevision,'expectedRevision',0,10000)===(e.productionPlan?.revision??0),'Plan revision changed');
  e.productionPlan=buildPlan(e,a);event(s,'production.plan_saved',{episodeId:e.id,revision:e.productionPlan.revision});return e.productionPlan;
 }

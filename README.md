@@ -134,3 +134,11 @@ cáo, kế hoạch theo nhánh video/podcast/social, duyệt hash và nối vào
 23 công cụ MCP cũ giữ nguyên nghĩa, thêm `factory_workspace` (chỉ lập kế hoạch
 và lưu nguồn trong project, không thực thi model). Đọc [Specify/Clarify và
 đối chiếu 10 repo](docs/factory-v36-specify-clarify.md).
+
+## V3.7 — Series Studio: truyện hoạt hình nhiều tập
+
+Mở `/series` để duyệt bible, phiên bản nhân vật, kịch bản từng tập và mốc kết
+thúc. `factory_workspace` hỗ trợ hành động series; `create_episode` gắn
+`seriesPlanId` đã duyệt. Tập sau nhận world state và hook đã chốt từ master
+tập trước. Pilot Miko/Luna kiểm tra hai tập thật qua FFmpeg, dạng animatic
+không thoại/nhạc, không gọi model ngoài. Xem [Series Studio](docs/serial-animation-v37.md).

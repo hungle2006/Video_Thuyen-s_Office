@@ -1,6 +1,7 @@
 // Project-scoped planning with explicit clarification, revision and approval.
 import {find,integer,str,requireThat,uid,now,event} from '../core.js';
 import {digest} from '../production.js';
+import {isSeriesAction,seriesOperation} from '../series/continuity.js';
 import {providers,localCapabilities} from './registry.js';
 const own=(v,k)=>Object.hasOwn(v,k);
 const fields=(v,allowed)=>{requireThat(v&&typeof v==='object'&&!Array.isArray(v),'Object expected');requireThat(Object.keys(v).every(k=>allowed.includes(k)),'Unexpected factory field');};
@@ -33,7 +34,7 @@ function editable(c,a){requireThat(!c.approved,'Campaign already approved');requ
 function evidence(input){fields(input,['url','claim','note','observedAt','views','baselineViews']);let url;try{url=new URL(input.url);}catch{}requireThat(url?.protocol==='https:'&&!url.username&&!url.password,'Public HTTPS evidence URL required');requireThat(url.href.length<=1800,'Evidence URL too long');const at=Date.parse(input.observedAt);requireThat(typeof input.observedAt==='string'&&Number.isFinite(at)&&at<=Date.now()+60000,'Evidence observation timestamp invalid');const out={url:url.href,claim:str(input.claim,'claim',1000),note:str(input.note,'note',1500),observedAt:new Date(at).toISOString(),verification:'submitted_not_independently_verified'};
  if(own(input,'views'))out.views=integer(input.views,'views',0,1e12);if(own(input,'baselineViews')){out.baselineViews=integer(input.baselineViews,'baselineViews',1,1e12);requireThat(own(out,'views'),'Views required for relative performance');out.relativeViews=Math.round(out.views/out.baselineViews*100)/100;}return out;}
 export function factoryOperation(s,project,a){
- const action=a.action;const allowed={catalog:['action','projectId'],list:['action','projectId'],get:['action','projectId','campaignId'],create:['action','projectId','brief','requestId'],clarify:['action','projectId','campaignId','expectedRevision','brief','requestId'],add_evidence:['action','projectId','campaignId','expectedRevision','evidence','requestId']};requireThat(own(allowed,action),'Unknown factory operation');fields(a,allowed[action]);requireThat(project.id===a.projectId,'Not found');
+ const action=a.action;if(isSeriesAction(action))return seriesOperation(s,project,a);const allowed={catalog:['action','projectId'],list:['action','projectId'],get:['action','projectId','campaignId'],create:['action','projectId','brief','requestId'],clarify:['action','projectId','campaignId','expectedRevision','brief','requestId'],add_evidence:['action','projectId','campaignId','expectedRevision','evidence','requestId']};requireThat(own(allowed,action),'Unknown factory operation');fields(a,allowed[action]);requireThat(project.id===a.projectId,'Not found');
  if(action==='catalog')return {providers,localCapabilities};
  if(action==='list')return (s.factoryCampaigns??[]).filter(c=>c.projectId===project.id).slice(-100).map(c=>({id:c.id,revision:c.revision,topic:c.brief.topic??'',status:describe(c).status}));
  if(action==='get')return describe(get(s,project.id,a.campaignId));

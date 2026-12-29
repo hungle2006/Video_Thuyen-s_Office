@@ -4,10 +4,11 @@ import * as p from './production.js';
 import {verifyAsset} from './media.js';
 import {catalog} from './planning/catalog.js';
 import {setPlan,recordSource,requireSources,requireSource,delivery} from './planning/plan.js';
+import {approveBible,approveSeriesPlan,checkpoint,bibleSnapshot} from './series/continuity.js';
 import {factoryOperation,approveFactory} from './factory/intake.js';
 import {queueStill} from './planning/still-job.js';
 import {mime} from './security.js';
-const owners={record_cost:c.ledger,approve_shot:c.approveShot,approve_final:c.finalize,create_project:p.createProject,retry_job:c.retryJob,set_production_plan:setPlan,record_source:recordSource,render_still:queueStill,approve_factory_plan:approveFactory,factory_workspace:(s,a)=>p.recurring(s,'owner_factory',a,null,()=>factoryOperation(s,p.accessibleProject(s,null,a.projectId),a))};
+const owners={record_cost:c.ledger,approve_shot:c.approveShot,approve_final:c.finalize,create_project:p.createProject,retry_job:c.retryJob,set_production_plan:setPlan,record_source:recordSource,render_still:queueStill,approve_factory_plan:approveFactory,approve_series_bible:(s,a)=>approveBible(s,p.accessibleProject(s,null,a.projectId),a),approve_series_plan:(s,a)=>approveSeriesPlan(s,p.accessibleProject(s,null,a.projectId),a),series_checkpoint:(s,a)=>checkpoint(s,p.accessibleProject(s,null,a.projectId),a),factory_workspace:(s,a)=>p.recurring(s,'owner_factory',a,null,()=>factoryOperation(s,p.accessibleProject(s,null,a.projectId),a))};
 export function createOwnerApi({view,tx,dir,json,body}){
  return async function ownerApi(req,res,path){
   if(req.method==='GET'&&path==='/api/v3/state'){json(res,200,view());return true;}
@@ -37,7 +38,9 @@ export function createOwnerApi({view,tx,dir,json,body}){
    }
    if(Object.hasOwn(owners,op[1])){
     const a=await body(req),s=view();
-    if(op[1]==='factory_workspace'&&['catalog','list','get'].includes(a.action)){json(res,200,factoryOperation(s,p.accessibleProject(s,null,a.projectId),a));return true;}
+    if(op[1]==='factory_workspace'&&['catalog','list','get','series_get','series_get_plan'].includes(a.action)){json(res,200,factoryOperation(s,p.accessibleProject(s,null,a.projectId),a));return true;}
+    if(op[1]==='approve_series_bible'){const bible=bibleSnapshot(p.accessibleProject(s,null,a.projectId));c.requireThat(bible&&bible.sha256===a.expectedSha256,'Bible hash changed');for(const pin of bible.characters)for(const r of pin.referenceReceipts){const asset=c.find(s.assets,r.assetId);c.requireThat(asset.sha256===r.sha256&&asset.bytes===r.bytes,'Pinned character image changed');await verifyAsset(dir,asset);}}
+    if(op[1]==='series_checkpoint'){const e=c.find(s.episodes,a.episodeId);c.requireThat(e.projectId===a.projectId&&e.phase==='final','Final episode required');const asset=c.find(s.assets,e.final.assetId);c.requireThat(asset.sha256===a.expectedFinalSha256,'Final SHA changed');await verifyAsset(dir,asset);}
     // Re-check actual bytes at the final human gate, not just on download.
     if(op[1]==='approve_shot'){
      const e=c.find(s.episodes,a.episodeId),shot=c.find(e.shots,a.shotId),v=c.find(shot.versions,a.versionId);
