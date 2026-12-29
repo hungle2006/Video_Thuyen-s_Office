@@ -51,10 +51,11 @@ export function saveCharacter(s,p,a){
 }
 export function packagePayload(s,e){
  const p=projectFor(s,e);
+ const characters=e.seriesHandoff?e.seriesHandoff.characters.map(pin=>{const c=find(p.characters,pin.characterId),v=find(c.versions,pin.versionId);requireThat(digest(v)===pin.profileSha256,'Pinned character revision changed');for(const receipt of pin.referenceReceipts){const a=find(s.assets,receipt.assetId);requireThat(a.kind==='reference'&&a.sha256===receipt.sha256&&a.bytes===receipt.bytes&&find(s.episodes,a.episodeId).projectId===p.id,'Pinned character image changed');}return {c,v};}):p.characters.map(c=>({c,v:c.versions.at(-1)}));
  return {schemaVersion:3,projectId:p.id,episodeId:e.id,title:e.title,series:e.series,script:e.script,
   shots:e.shots.map(({id,number,duration,prompt,acceptance,references})=>({id,number,duration,prompt,acceptance,references:[...references],referenceReceipts:references.map(id=>{const a=find(s.assets,id);requireThat(a.kind==='reference'&&a.episodeId===e.id&&typeof a.sha256==='string','Reference missing integrity metadata');return {assetId:a.id,sha256:a.sha256,bytes:a.bytes};})})),
-  characters:p.characters.map(c=>({...c.versions.at(-1),characterId:c.id,name:c.name,referenceReceipts:c.versions.at(-1).referenceAssetIds.map(id=>{const a=find(s.assets,id);requireThat(typeof a.sha256==='string','Character reference integrity missing');return {assetId:a.id,sha256:a.sha256,bytes:a.bytes};})})),memory:structuredClone(e.memory),
-  budgetCredits:e.budget,budgetUsdMicros:e.budgetUsdMicros,externalSpendingAuthorized:false};
+  characters:characters.map(({c,v})=>({...v,characterId:c.id,name:c.name,referenceReceipts:v.referenceAssetIds.map(id=>{const a=find(s.assets,id);requireThat(typeof a.sha256==='string','Character reference integrity missing');return {assetId:a.id,sha256:a.sha256,bytes:a.bytes};})})),memory:structuredClone(e.memory),
+  ...(e.seriesHandoff?{seriesHandoff:structuredClone(e.seriesHandoff)}:{}),...(e.factoryHandoff?{factoryHandoff:structuredClone(e.factoryHandoff)}:{}),...(e.productionPlan?{productionPlan:structuredClone(e.productionPlan)}:{}),budgetCredits:e.budget,budgetUsdMicros:e.budgetUsdMicros,externalSpendingAuthorized:false};
 }
 export function sealPackage(s,e){
  requireThat(!e.approvedPackage,'Package already sealed');const payload=packagePayload(s,e);requireThat(Buffer.byteLength(JSON.stringify(payload))<=1024*1024,'Production package exceeds 1 MiB metadata limit');

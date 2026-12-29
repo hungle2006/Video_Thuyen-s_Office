@@ -1,0 +1,38 @@
+{
+  "happy": {
+    "eyeZ": 0.83,
+    "eyeTilt": 0.09,
+    "headTilt": -0.08,
+    "mouthY": 0.27
+  },
+  "curious": {
+    "eyeZ": 1.08,
+    "eyeTilt": 0.12,
+    "headTilt": 0.18,
+    "mouthY": 0.32
+  },
+  "worried": {
+    "eyeZ": 0.95,
+    "eyeTilt": -0.35,
+    "headTilt": -0.09,
+    "mouthY": 0.4
+  },
+  "surprised": {
+    "eyeZ": 1.25,
+    "eyeTilt": 0,
+    "headTilt": 0.015,
+    "mouthY": 0.38
+  },
+  "determined": {
+    "eyeZ": 0.56,
+    "eyeTilt": 0.3,
+    "headTilt": -0.06,
+    "mouthY": 0.33
+  },
+  "sad": {
+    "eyeZ": 0.57,
+    "eyeTilt": -0.25,
+    "headTilt": 0.22,
+    "mouthY": 0.42
+  }
+}

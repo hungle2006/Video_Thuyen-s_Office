@@ -1,7 +1,8 @@
 // The single-process worker owns recovery, health checks and scheduling.
 import { unlink } from 'node:fs/promises';
 import * as c from './core.js';
-import { execute, mediaPath, workerHealth } from './media.js';
+import {validateStill} from './planning/still-job.js';
+import { execute, mediaPath, assetExtension, workerHealth } from './media.js';
 
 const isDue = job => job.status === 'queued' &&
   Date.parse(job.nextAttemptAt ?? job.createdAt) <= Date.now();
@@ -59,13 +60,17 @@ export async function startLocalWorker({ dir, view, tx, quota }) {
           current.result = output.result;
           current.error = null;
           current.finishedAt = c.now();
-          state.assets.push(...output.assets);
+          if(current.type==='still_render'){
+            validateStill(state,current);
+            const version=c.register(state,{episodeId:current.episodeId,shotId:current.shotId},output.assets[0]);
+            current.result.versionId=version.id;
+          }else state.assets.push(...output.assets);
           c.event(state, 'job.succeeded', { episodeId: current.episodeId, jobId: current.id });
         });
       } catch (error) {
         if (output) {
           await Promise.all(output.assets.map(asset =>
-            unlink(mediaPath(dir, asset.id, asset.kind === 'video' ? 'mp4' : 'jpg')).catch(() => {})
+            unlink(mediaPath(dir, asset.id, assetExtension(asset))).catch(() => {})
           ));
         }
         await tx(state => {

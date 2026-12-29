@@ -1,6 +1,6 @@
 {
   "name": "thuyens-ai-video-factory",
-  "version": "0.3.2",
+  "version": "0.4.2",
   "private": true,
   "type": "module",
   "engines": {
@@ -11,6 +11,7 @@
     "dev": "node --watch src/server.js",
     "test": "node --test test/*.test.js",
     "check": "node scripts/check.mjs",
-    "preflight": "node scripts/preflight.mjs"
+    "preflight": "node scripts/preflight.mjs",
+    "start:local": "node scripts/start-local.mjs"
   }
 }

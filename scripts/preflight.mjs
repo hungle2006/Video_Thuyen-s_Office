@@ -20,7 +20,7 @@ const result = {
 try {
   const cfg = config();
   result.localConfig = true;
-  result.authConfigured = Boolean(cfg.owner && cfg.ai);
+  result.authConfigured = Boolean(cfg.owner && (cfg.ai || cfg.localMcpDisabled));
 } catch {
   // Never print configuration or credentials.
 }

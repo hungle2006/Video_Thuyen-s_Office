@@ -50,8 +50,8 @@ test('dead job retry is owner-confirmed, bounded and bound to current version', 
   assert.throws(()=>retryJob(state,{jobId:'job',confirmed:true}),/limit/);
 });
 
-test('catalog preserves 23 tools and nested validation', () => {
-  assert.equal(Object.keys(defs).length,23);
+test('catalog preserves original 23 tools plus factory workspace and nested validation', () => {
+  assert.equal(Object.keys(defs).length,24);assert.deepEqual(Object.keys(defs).filter(x=>x!=='factory_workspace').sort(),['create_episode','list_episodes','get_episode','save_memory','list_projects','get_project_context','get_character_profile','save_character_profile','export_production_package','validate_production_package','list_assets','get_asset','inspect_video','extract_keyframes','compare_video_versions','get_job_status','get_worker_health','get_keyframe','save_quality_review','create_revision_package','get_production_cost','assemble_video','list_events'].sort());
   assert.throws(()=>validate({episodeId:'e',shotId:'s',versionId:'v',unexpected:1},defs.inspect_video[2]),/Unknown/);
   assert.throws(()=>validate({episodeId:'e',kind:'world',note:null},defs.save_memory[2]),/Invalid/);
 });

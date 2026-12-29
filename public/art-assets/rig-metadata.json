@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "model": "miko-luna-3d-v1",
+  "tool": "4.3.2",
+  "rigType": "rigid_joint_hierarchy",
+  "characters": [
+    {
+      "name": "MIKO",
+      "root": "MIKO_ROOT",
+      "joints": [
+        "MIKO_hips",
+        "MIKO_torso",
+        "MIKO_head",
+        "MIKO_antenna",
+        "MIKO_eye_L",
+        "MIKO_eye_R",
+        "MIKO_shoulder_L",
+        "MIKO_elbow_L",
+        "MIKO_wrist_L",
+        "MIKO_hip_L",
+        "MIKO_knee_L",
+        "MIKO_ankle_L",
+        "MIKO_shoulder_R",
+        "MIKO_elbow_R",
+        "MIKO_wrist_R",
+        "MIKO_hip_R",
+        "MIKO_knee_R",
+        "MIKO_ankle_R"
+      ]
+    },
+    {
+      "name": "LUNA",
+      "root": "LUNA_ROOT",
+      "joints": [
+        "LUNA_hips",
+        "LUNA_torso",
+        "LUNA_head",
+        "LUNA_antenna",
+        "LUNA_eye_L",
+        "LUNA_eye_R",
+        "LUNA_shoulder_L",
+        "LUNA_elbow_L",
+        "LUNA_wrist_L",
+        "LUNA_hip_L",
+        "LUNA_knee_L",
+        "LUNA_ankle_L",
+        "LUNA_shoulder_R",
+        "LUNA_elbow_R",
+        "LUNA_wrist_R",
+        "LUNA_hip_R",
+        "LUNA_knee_R",
+        "LUNA_ankle_R"
+      ]
+    }
+  ],
+  "expressions": [
+    "happy",
+    "curious",
+    "worried",
+    "surprised",
+    "determined",
+    "sad"
+  ],
+  "originalAssets": true,
+  "externalProviders": false,
+  "renderSeconds": 83.31
+}

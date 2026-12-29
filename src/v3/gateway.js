@@ -3,7 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import * as c from './core.js';
 import * as p from './production.js';
-import { mediaPath, integrity } from './media.js';
+import { mediaPath, integrity, assetExtension } from './media.js';
 import { role, validateOrigin } from './security.js';
 import { createStorageQuota } from './storage-quota.js';
 import { startLocalWorker } from './local-worker.js';
@@ -16,7 +16,7 @@ async function backfillReceipts(dir, view, tx) {
   const receipts = [];
   for (const asset of view().assets.filter(x => !x.sha256 || !Number.isSafeInteger(x.bytes))) {
     try {
-      const observed = await integrity(mediaPath(dir, asset.id, asset.kind === 'video' ? 'mp4' : 'jpg'));
+      const observed = await integrity(mediaPath(dir, asset.id, assetExtension(asset)));
       // Never replace a historical digest with different observed bytes.
       if (!asset.sha256 || asset.sha256 === observed.sha256) {
         receipts.push({
@@ -50,7 +50,7 @@ export async function createV3({ dataDir, mutate, getState, json, body, cfg }) {
   const worker = await startLocalWorker({ dir, view, tx, quota });
   const tools = createToolService({ dir, view, tx, cfg, checkedHealth: worker.checkedHealth });
   const rpc = createMcpHttp({ json, body, ...tools });
-  const ownerApi = createOwnerApi({ view, tx, dir, json, body });
+  const ownerApi = createOwnerApi({ view, tx, dir, json, body, callTool: tools.call });
   const mediaApi = createMediaApi({ view, tx, dir, json, reserve, quota });
   let mcpBusy = 0;
 
@@ -61,6 +61,7 @@ export async function createV3({ dataDir, mutate, getState, json, body, cfg }) {
       return true;
     }
 
+    if (path === '/mcp' && cfg.localMcpDisabled) { json(res, 404, { error: 'MCP disabled in local owner-only mode' }); return true; }
     const actor = role(req, cfg);
     if (!actor) {
       res.setHeader('www-authenticate', 'Bearer realm="thuyens-office-local"');

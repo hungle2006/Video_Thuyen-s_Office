@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "packId": "character-families-v1",
+  "originalAssets": true,
+  "externalProviders": false,
+  "humanArtApproval": false,
+  "renderer": "Blender 4.3.2 Cycles CPU + OIDN",
+  "glbSha256": "c120e690ac4f3989969e914299dea86f323a6b3e540400b41251a658d8308392",
+  "glbBytes": 2957640,
+  "assets": [
+    {
+      "name": "character-families-hero.jpg",
+      "bytes": 90588,
+      "sha256": "66bb43f72c0331e3517f85b67c76e75746f41d4f22e61955b8dd8ab9b082069c"
+    },
+    {
+      "name": "character-metadata.json",
+      "bytes": 2195,
+      "sha256": "8b46df464dc1d3193beb52a4d7711cdb450a816a313b010fb48c23a33e2103e5"
+    },
+    {
+      "name": "character-families.glb.gz",
+      "bytes": 375823,
+      "sha256": "5602cb1a898917b87febe1b3f32c4d9df459d12c452f681a4958e45b245a83ff"
+    }
+  ]
+}

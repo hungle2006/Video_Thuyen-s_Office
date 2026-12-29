@@ -116,3 +116,83 @@ See [Firestore rules](docs/firestore-schema.md) and [keyless identity setup](doc
 Xem [báo cáo staging](docs/staging-deployment-status.md) về các bước đã thực
 hiện và các điều kiện còn phải nghiệm thu. Local vẫn là đường sản xuất chính
 cho đến khi remote OAuth / IAM / R2 / Queue có bằng chứng nghiệm thu thực tế.
+
+## V3.5 — Studio planning và dựng clip offline
+
+12 loại kế hoạch video, timeline từng cảnh, phụ đề SRT, xác nhận quyền nguồn
+trên từng phiên bản, dựng clip từ ảnh đã duyệt bằng FFmpeg, kiểm tra âm lượng
+và xuất hồ sơ bàn giao có SHA-256. Giữ nguyên 23 MCP tools (thêm tùy chọn
+`pipelineId` khi tạo tập), Firebase/R2/Queue và các cổng duyệt. Không tự gọi
+model, tải stock, sinh nhạc hay đăng video. Xem [đối chiếu OpenMontage và hướng
+dẫn đầy đủ](docs/openmontage-inspired-v35.md).
+
+## V3.6 — Factory Specify / Clarify
+
+Mở `/factory` bằng owner token. Một bộ điều phối kế hoạch chung cho Dot và xưởng:
+10 repo tham khảo, yêu cầu thiếu được làm rõ, nguồn có ghi chú và chỉ số tự báo
+cáo, kế hoạch theo nhánh video/podcast/social, duyệt hash và nối vào tập phim.
+23 công cụ MCP cũ giữ nguyên nghĩa, thêm `factory_workspace` (chỉ lập kế hoạch
+và lưu nguồn trong project, không thực thi model). Đọc [Specify/Clarify và
+đối chiếu 10 repo](docs/factory-v36-specify-clarify.md).
+
+## V3.7 — Series Studio: truyện hoạt hình nhiều tập
+
+Mở `/series` để duyệt bible, phiên bản nhân vật, kịch bản từng tập và mốc kết
+thúc. `factory_workspace` hỗ trợ hành động series; `create_episode` gắn
+`seriesPlanId` đã duyệt. Tập sau nhận world state và hook đã chốt từ master
+tập trước. Pilot Miko/Luna kiểm tra hai tập thật qua FFmpeg, dạng animatic
+không thoại/nhạc, không gọi model ngoài. Xem [Series Studio](docs/serial-animation-v37.md).
+
+## V3.8 — Art Studio 3D
+
+Mở `/art` để xem hai robot nguyên bản Miko/Luna, 3 góc nhìn, 6 biểu cảm và
+ tải GLB có hệ khớp. MCP `factory_workspace` hỗ trợ `art_catalog` / `art_verify`,
+series bible có thể khóa `artPackSha256` đã xác minh. Blender Cycles CPU,
+không gọi provider trả phí; bản mẫu chưa phải video diễn xuất hoàn chỉnh.
+Xem [Art Studio 3D](docs/art-studio-v38.md).
+
+### V3.8.1 — Cinematic art proposal (V2)
+The editable, original Miko & Luna robots now have richer materials, face controls and hand details, with a new cinematic workshop. The Art Studio selector shows V1 and V2 independently: existing V1 hashes remain unchanged, and V2 must be explicitly pinned and reviewed. [Build and review notes](docs/art-studio-v381.md).
+
+## V3.9 — Animation Studio
+Original 15-second Miko & Luna V2 animation with actual rigid joint keyframes, four cameras and an editable Blender scene. Review the output at `/animation`, or reproduce locally with the bounded CPU renderer. [Animation Engine](docs/animation-engine-v39.md).
+
+### V3.9.1 — Cinematic refinement
+Native 24 fps, improved wrist and foot placement, original V2 assets, and CPU OIDN denoising. Both scene revisions remain available in Animation Studio; [quality refinement notes](docs/animation-cinematic-v391.md).
+
+## Character & Drama Studio (V4.0)
+Original articulated animal, fruit and household-object prototypes; six-beat Vietnamese 30–45 second drama templates and hash-pinned series planning. [Character & Drama Studio](docs/character-drama-v40.md).
+
+## V4.1 — Hybrid reference-first cinematic drama (local draft)
+
+The original articulated Blender kits remain available as technical references.
+For cinematic drama, the new project-scoped `factory_workspace` actions
+`hybrid_catalog`, `hybrid_clarify`, and `hybrid_plan` author a timed,
+model-neutral shot package from verified, private reference images. Start with
+the 33-second Vietnamese Chợ tí hon pilot or provide a custom 3–8-shot story.
+The output is **not a generated video**, does not execute a provider, and
+does not approve a series or a shot. See [reference-first workflow](docs/hybrid-reference-first.md).
+
+## V4.2 — Xưởng hợp nhất, chạy độc lập không cần MCP
+
+```sh
+npm run start:local
+# Open http://127.0.0.1:3000/v3
+```
+
+The private local terminal generates an ephemeral owner token if one is not
+configured. Enter that token in the UI; the local MCP route is disabled and
+no remote connector is enabled. Do not run this command in public CI logs,
+expose the localhost server or share the token. Existing `npm start` and
+the separate authenticated MCP path remain compatible.
+
+Create episodes and character profiles, import references, review and seal
+the specification, upload external clips or render still-motion clips,
+inspect and manually review scenes, assemble approved versions and download
+the final master, SRT and delivery receipt directly from the Owner Studio.
+Import one continuous PCM WAV dialogue track, optionally retain source
+ambience at reduced gain. Actual speech generation and lip-sync are not
+claimed; use authorized external production or owner-supplied voices.
+
+See [integrated local studio runbook](docs/integrated-local-studio-v42.md)
+for security boundaries, exact merge scope and open acceptance gates.

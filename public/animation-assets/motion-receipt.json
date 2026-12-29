@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "packId": "miko-luna-3d-v2",
+  "fps": 12,
+  "frames": 180,
+  "durationSeconds": 15.0,
+  "cameras": [
+    {
+      "frame": 1,
+      "name": "01 \u2022 The workshop goes dark"
+    },
+    {
+      "frame": 49,
+      "name": "02 \u2022 Miko lifts the last cell"
+    },
+    {
+      "frame": 103,
+      "name": "03 \u2022 Luna reconnects"
+    },
+    {
+      "frame": 145,
+      "name": "04 \u2022 A little light returns"
+    }
+  ],
+  "motionSampleUniqueTransforms": {
+    "MIKO_ROOT": 3,
+    "MIKO_head": 8,
+    "MIKO_shoulder_R": 8,
+    "MIKO_elbow_R": 8,
+    "MIKO_knee_R": 8,
+    "MIKO_eye_L": 8,
+    "LUNA_ROOT": 3,
+    "LUNA_head": 8,
+    "LUNA_shoulder_R": 8,
+    "LUNA_elbow_R": 8,
+    "LUNA_knee_R": 8,
+    "LUNA_eye_L": 8
+  },
+  "contactSamples": [
+    {
+      "frame": 58,
+      "character": "MIKO",
+      "wristTargetError": 0.0,
+      "wrist": [
+        -0.2051,
+        -0.5542,
+        0.95
+      ],
+      "cell": [
+        0.0,
+        -0.52,
+        0.94
+      ],
+      "reachWeight": 0.9963
+    },
+    {
+      "frame": 58,
+      "character": "LUNA",
+      "wristTargetError": 0.0,
+      "wrist": [
+        0.2559,
+        -0.2855,
+        0.8553
+      ],
+      "cell": [
+        0.0,
+        -0.52,
+        0.94
+      ],
+      "reachWeight": 0.0
+    },
+    {
+      "frame": 77,
+      "character": "MIKO",
+      "wristTargetError": 0.0,
+      "wrist": [
+        -0.2649,
+        -0.635,
+        1.37
+      ],
+      "cell": [
+        -0.0599,
+        -0.6,
+        1.36
+      ],
+      "reachWeight": 1.0
+    },
+    {
+      "frame": 77,
+      "character": "LUNA",
+      "wristTargetError": 0.0,
+      "wrist": [
+        0.2243,
+        -0.298,
+        0.9232
+      ],
+      "cell": [
+        -0.0599,
+        -0.6,
+        1.36
+      ],
+      "reachWeight": 0.1478
+    },
+    {
+      "frame": 101,
+      "character": "MIKO",
+      "wristTargetError": 0.0,
+      "wrist": [
+        -0.1852,
+        -0.5951,
+        1.3102
+      ],
+      "cell": [
+        0.0198,
+        -0.5601,
+        1.3002
+      ],
+      "reachWeight": 1.0
+    },
+    {
+      "frame": 101,
+      "character": "LUNA",
+      "wristTargetError": 0.0,
+      "wrist": [
+        0.2248,
+        -0.5951,
+        1.3102
+      ],
+      "cell": [
+        0.0198,
+        -0.5601,
+        1.3002
+      ],
+      "reachWeight": 1.0
+    },
+    {
+      "frame": 123,
+      "character": "MIKO",
+      "wristTargetError": 0.0,
+      "wrist": [
+        -0.1051,
+        -0.585,
+        1.2301
+      ],
+      "cell": [
+        0.0999,
+        -0.55,
+        1.2201
+      ],
+      "reachWeight": 1.0
+    },
+    {
+      "frame": 123,
+      "character": "LUNA",
+      "wristTargetError": 0.0,
+      "wrist": [
+        0.3049,
+        -0.585,
+        1.2301
+      ],
+      "cell": [
+        0.0999,
+        -0.55,
+        1.2201
+      ],
+      "reachWeight": 1.0
+    },
+    {
+      "frame": 139,
+      "character": "MIKO",
+      "wristTargetError": 0.0,
+      "wrist": [
+        -0.1828,
+        -0.2819,
+        0.9819
+      ],
+      "cell": [
+        0.1,
+        -0.55,
+        1.22
+      ],
+      "reachWeight": 0.1499
+    },
+    {
+      "frame": 139,
+      "character": "LUNA",
+      "wristTargetError": 0.0,
+      "wrist": [
+        0.305,
+        -0.585,
+        1.23
+      ],
+      "cell": [
+        0.1,
+        -0.55,
+        1.22
+      ],
+      "reachWeight": 1.0
+    },
+    {
+      "frame": 180,
+      "character": "MIKO",
+      "wristTargetError": 0.0,
+      "wrist": [
+        -0.2172,
+        -0.2599,
+        0.9206
+      ],
+      "cell": [
+        0.1,
+        -0.55,
+        1.22
+      ],
+      "reachWeight": 0.0
+    },
+    {
+      "frame": 180,
+      "character": "LUNA",
+      "wristTargetError": 0.0,
+      "wrist": [
+        0.305,
+        -0.585,
+        1.23
+      ],
+      "cell": [
+        0.1,
+        -0.55,
+        1.22
+      ],
+      "reachWeight": 1.0
+    }
+  ],
+  "engine": "Blender Cycles CPU",
+  "animationAuthoring": "rigid-joint keyframes",
+  "music": false,
+  "externalProviders": false
+}

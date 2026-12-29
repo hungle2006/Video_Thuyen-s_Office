@@ -1,0 +1,4 @@
+const $=id=>document.getElementById(id);
+$('verify').onclick=async()=>{try{$('receipt').textContent='Đang xác minh...';const token=$('token').value;$('token').value='';const r=await fetch('/api/v3/art-pack/'+$('pack').value,{headers:{authorization:'Bearer '+token}});const p=await r.json();if(!r.ok)throw Error(p.error||'Không xác minh được');$('receipt').textContent=`SHA-256: ${p.manifestSha256} · ${p.geometry.nodes} nodes · ${p.geometry.meshes} meshes · verified; chờ duyệt mỹ thuật.`;}catch(e){$('receipt').textContent=e.message;}};
+
+$('pack').onchange=()=>{const base=$('pack').value==='miko-luna-3d-v2'?'/art-assets/v2/':'/art-assets/';for(const [id,name] of [['hero','miko-luna-hero.jpg'],['turnaround','turnaround-sheet.jpg'],['expressions','expression-sheet.jpg']])$(id).src=base+name;for(const [id,name] of [['model','miko-luna-rig.glb'],['presets','expression-presets.json']])$(id).href=base+name;$('receipt').textContent='';};

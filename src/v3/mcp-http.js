@@ -47,7 +47,7 @@ export function createMcpHttp({ json, body, call, hasScope }) {
         return reply({
           protocolVersion: protocols.includes(message.params?.protocolVersion) ? message.params.protocolVersion : protocols[0],
           capabilities: { tools: {} },
-          serverInfo: { name: 'thuyens-office', version: '0.3.2' }
+          serverInfo: { name: 'thuyens-office', version: '0.3.8' }
         });
       case 'ping':
         return reply({});

@@ -44,12 +44,28 @@ test('scope bound token cannot read or mutate another project, asset or job; leg
   assert.equal(JSON.parse((await rpc('get_episode',{episodeId:eb.id},owner)).content[0].text).projectId,b.id);
   const resp=await fetch(base+'/mcp',{method:'POST',headers:{authorization:'Bearer '+ai,'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})});
   assert.ok((await resp.json()).result.tools.every(x=>!['assemble_video','inspect_video','export_production_package','save_quality_review'].includes(x.name)));
+  assert.ok((await fetch(base+'/factory')).ok);assert.ok((await fetch(base+'/factory.js')).ok);
+  const parse=r=>{assert.equal(r.isError,undefined,JSON.stringify(r));return JSON.parse(r.content[0].text);};
+  const call=async(action,extra={},projectId=a.id,token=ai)=>rpc('factory_workspace',{action,projectId,...extra},token);
+  const brief={topic:'Synthetic test',goal:'education',audience:'VN viewers',tone:'clear',channel:'tiktok',deliverables:['short_video'],sourcePolicy:'fiction',durationSeconds:5};
+  const campaign=parse(await call('create',{brief,requestId:'factory-test'}));assert.equal(campaign.status,'ready_for_owner_review');assert.equal(campaign.constraints.budgetUsdMicros,0);
+  assert.equal(parse(await call('create',{brief,requestId:'factory-test'})).campaignId,campaign.campaignId);
+  assert.equal((await call('get',{campaignId:campaign.campaignId},b.id)).isError,true);assert.equal((await call('series_get',{},b.id)).isError,true);
+  const other=parse(await call('create',{brief},b.id,owner));assert.equal((await call('get',{campaignId:other.campaignId})).isError,true);
+  const createLinked={...args,series:a.title,projectId:a.id,factoryCampaignId:campaign.campaignId,shots:[{duration:5,prompt:'Test',acceptance:'Test'}]};
+  assert.equal((await rpc('create_episode',createLinked)).isError,true);
+  const approvalArgs={projectId:a.id,campaignId:campaign.campaignId,expectedSha256:campaign.sha256,confirmed:true};
+  const approve=token=>fetch(base+'/api/v3/owner/approve_factory_plan',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(approvalArgs)});
+  assert.equal((await approve(ai)).status,403);const accepted=await approve(owner);assert.ok(accepted.ok);assert.equal((await accepted.json()).status,'approved');
+  assert.equal((await rpc('create_episode',{...createLinked,budgetUsdMicros:1})).isError,true);
+  assert.equal((await rpc('create_episode',{...createLinked,shots:args.shots})).isError,true);
+  const linked=parse(await rpc('create_episode',createLinked));assert.equal(linked.factoryHandoff.sha256,campaign.sha256);
   assert.ok(JSON.parse((await rpc('save_memory',{episodeId:ea.id,kind:'test',note:'Granted A only'})).content[0].text).id);
   assert.equal((await fetch(base+'/api/state')).status,401);
   const quota=await fetch(base+'/api/v3/reference/'+ea.id,{method:'PUT',headers:{authorization:'Bearer '+owner,'content-type':'image/jpeg'},body:Buffer.alloc(2048)});assert.equal(quota.status,400);
   assert.match((await quota.json()).error,/quota/);
   assert.equal((await fetch(base+'/api/v3/state',{headers:{authorization:'Bearer '+ai}})).status,403);
-  const persisted=JSON.parse(await readFile(join(dir,'state.json'),'utf8')).v3;assert.equal(persisted.episodes.length,2);assert.equal(persisted.assets.length,1);assert.equal(persisted.episodes.find(e=>e.id===eb.id).memory.length,0);assert.equal(persisted.episodes.find(e=>e.id===ea.id).memory.length,1);
+  const persisted=JSON.parse(await readFile(join(dir,'state.json'),'utf8')).v3;assert.equal(persisted.episodes.length,3);assert.equal(persisted.assets.length,1);assert.equal(persisted.episodes.find(e=>e.id===eb.id).memory.length,0);assert.equal(persisted.episodes.find(e=>e.id===ea.id).memory.length,1);
  }finally{if(server&&server.exitCode===null){server.kill();await once(server,'exit');}await rm(dir,{recursive:true,force:true});}
 });
 test('migration preserves old episode IDs, requires owner reseal and persists after restart',{timeout:30000},async()=>{
