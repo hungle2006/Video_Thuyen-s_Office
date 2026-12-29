@@ -1,0 +1,2 @@
+const $=id=>document.getElementById(id);
+$('verify').onclick=async()=>{try{$('receipt').textContent='Đang xác minh...';const token=$('token').value;$('token').value='';const r=await fetch('/api/v3/art-pack',{headers:{authorization:'Bearer '+token}});const p=await r.json();if(!r.ok)throw Error(p.error||'Không xác minh được');$('receipt').textContent=`SHA-256: ${p.manifestSha256} · ${p.geometry.nodes} nodes · ${p.geometry.meshes} meshes · verified; chờ duyệt mỹ thuật.`;}catch(e){$('receipt').textContent=e.message;}};

@@ -1,4 +1,5 @@
 import http from 'node:http';
+import {packFiles} from './v3/art/pack.js';
 import {createV3} from './v3/gateway.js';
 import {config,role,validateOrigin,rateLimiter,mime} from './v3/security.js';
 import {InputError} from './v3/core.js';
@@ -65,7 +66,9 @@ const app=http.createServer(async(req,res)=>{
       }));
     }
     if(req.method==='GET'&&path.startsWith('/api/')) return json(res,404,{error:'API không tồn tại'});
-    const files={'/':'index.html','/app.js':'app.js','/styles.css':'styles.css','/v3':'v3.html','/v3.js':'v3.js','/factory':'factory.html','/factory.js':'factory.js','/series':'series.html','/series.js':'series.js'};
+    if(req.method==='GET'&&path==='/art-assets/miko-luna-rig.glb'){const b=await readFile(resolve(publicDir,'art-assets/miko-luna-rig.glb.gz'));res.writeHead(200,{'content-type':'model/gltf-binary','content-encoding':'gzip','x-content-type-options':'nosniff'});return res.end(b);}
+    if(req.method==='GET'&&path.startsWith('/art-assets/')){const name=path.slice('/art-assets/'.length);if(packFiles.includes(name)&&!name.endsWith('.gz')){const b=await readFile(resolve(publicDir,'art-assets',name));res.writeHead(200,{'content-type':name.endsWith('.jpg')?'image/jpeg':'application/json','x-content-type-options':'nosniff'});return res.end(b);}}
+    const files={'/':'index.html','/app.js':'app.js','/styles.css':'styles.css','/v3':'v3.html','/v3.js':'v3.js','/factory':'factory.html','/factory.js':'factory.js','/series':'series.html','/series.js':'series.js','/art':'art.html','/art.js':'art.js'};
     if(req.method!=='GET'||!files[path]) return json(res,404,{error:'Không tìm thấy'});
     const target=resolve(publicDir,files[path]);
     const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css'}[extname(target)];

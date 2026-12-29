@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises';
 import * as c from './core.js';
 import * as p from './production.js';
 import {verifyAsset} from './media.js';
+import {verifyArtPack,artAction,isArtAction} from './art/pack.js';
 import {bindSeriesEpisode} from './series/continuity.js';
 import {factoryOperation,approvedFactory} from './factory/intake.js';
 import {buildPlan,requireSources} from './planning/plan.js';
@@ -13,7 +14,7 @@ export function createToolService({dir,view,tx,cfg,checkedHealth}){
  function hasScope(role,name){return role==='owner'||!cfg.scopes||cfg.scopes.has(defs[name][1]);}
  const gateScope=role=>role==='ai'?cfg.projects:null;
  async function verifyPackage(s,e){
-  const pkg=p.approvedPackage(e),refs=[...pkg.payload.shots.flatMap(x=>x.referenceReceipts),...pkg.payload.characters.flatMap(x=>x.referenceReceipts)];
+  const pkg=p.approvedPackage(e);if(pkg.payload.seriesHandoff?.artPackSha256)c.requireThat((await verifyArtPack()).manifestSha256===pkg.payload.seriesHandoff.artPackSha256,'Art pack hash mismatch');const refs=[...pkg.payload.shots.flatMap(x=>x.referenceReceipts),...pkg.payload.characters.flatMap(x=>x.referenceReceipts)];
   for(const r of refs){const a=c.find(s.assets,r.assetId);c.requireThat(a.sha256===r.sha256&&a.bytes===r.bytes,'Reference changed since approval');await verifyAsset(dir,a);}
   return pkg;
  }
@@ -45,7 +46,7 @@ export function createToolService({dir,view,tx,cfg,checkedHealth}){
    case 'compare_video_versions':{const shot=c.find(e.shots,a.shotId),v=c.find(shot.versions,a.versionId),w=c.find(shot.versions,a.otherVersionId);return {shotId:shot.id,first:{versionId:v.id,assetId:v.assetId,status:v.status,metadata:c.find(s.assets,v.assetId).info},second:{versionId:w.id,assetId:w.assetId,status:w.status,metadata:c.find(s.assets,w.assetId).info},visualComparison:'not_performed'};}
    case 'create_revision_package':{const shot=c.find(e.shots,a.shotId),v=c.find(shot.versions,a.versionId);c.requireThat(shot.versions.at(-1).id===v.id&&v.status==='revision'&&v.review,'Current revision findings required');return {episodeId:e.id,shotId:shot.id,versionId:v.id,assetId:v.assetId,review:v.review,productionPackageSha256:p.approvedPackage(e).sha256,externalSpendingAuthorized:false};}
    case 'get_production_cost':return p.costReport(e);
-   case 'factory_workspace':{if(['catalog','list','get','series_get','series_get_plan'].includes(a.action))return factoryOperation(s,project,a);return tx(s=>p.recurring(s,name,a,scope,()=>factoryOperation(s,p.accessibleProject(s,scope,a.projectId),a)));}
+   case 'factory_workspace':{if(isArtAction(a.action))return artAction(a);if(a.action==='series_set_bible'&&a.bible?.artPackSha256!==undefined)c.requireThat((await verifyArtPack()).manifestSha256===a.bible.artPackSha256,'Art pack hash mismatch');if(['catalog','list','get','series_get','series_get_plan'].includes(a.action))return factoryOperation(s,project,a);return tx(s=>p.recurring(s,name,a,scope,()=>factoryOperation(s,p.accessibleProject(s,scope,a.projectId),a)));}
    case 'list_events':return s.events.filter(x=>x.episodeId===e.id).slice(-100);
   }
  }

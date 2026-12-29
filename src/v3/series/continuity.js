@@ -85,8 +85,10 @@ function setBible(s, p, a) {
     'setting',
     'audience',
     'initialWorldState',
-    'characters'
+    'characters',
+    'artPackSha256'
   ]);
+  if(b.artPackSha256!==undefined)requireThat(/^[a-f0-9]{64}$/.test(b.artPackSha256),'Art pack SHA-256 required');
   const content = bounded(
     {
       title: str(b.title, 'title', 200),
@@ -95,7 +97,8 @@ function setBible(s, p, a) {
       setting: str(b.setting, 'setting', 3000),
       audience: str(b.audience, 'audience', 400),
       initialWorldState: str(b.initialWorldState, 'initialWorldState', 4000),
-      characters: pinCharacters(s, p, b.characters)
+      characters: pinCharacters(s, p, b.characters),
+      ...(b.artPackSha256!==undefined?{artPackSha256:str(b.artPackSha256,'artPackSha256',64)}:{})
     },
     80000
   );
@@ -288,7 +291,8 @@ export function bindSeriesEpisode(s, p, e, a) {
     endingIntent: x.content.endingIntent,
     visualStyle: b.visualStyle,
     setting: b.setting,
-    characters: structuredClone(b.characters)
+    characters: structuredClone(b.characters),
+    ...(b.artPackSha256?{artPackSha256:b.artPackSha256}:{})
   };
 }
 export function checkpoint(s, p, a) {

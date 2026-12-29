@@ -142,3 +142,11 @@ thúc. `factory_workspace` hỗ trợ hành động series; `create_episode` g�
 `seriesPlanId` đã duyệt. Tập sau nhận world state và hook đã chốt từ master
 tập trước. Pilot Miko/Luna kiểm tra hai tập thật qua FFmpeg, dạng animatic
 không thoại/nhạc, không gọi model ngoài. Xem [Series Studio](docs/serial-animation-v37.md).
+
+## V3.8 — Art Studio 3D
+
+Mở `/art` để xem hai robot nguyên bản Miko/Luna, 3 góc nhìn, 6 biểu cảm và
+ tải GLB có hệ khớp. MCP `factory_workspace` hỗ trợ `art_catalog` / `art_verify`,
+series bible có thể khóa `artPackSha256` đã xác minh. Blender Cycles CPU,
+không gọi provider trả phí; bản mẫu chưa phải video diễn xuất hoàn chỉnh.
+Xem [Art Studio 3D](docs/art-studio-v38.md).

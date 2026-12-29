@@ -117,7 +117,9 @@ test(
         );
       const cw = (action, extra = {}, fail = false) =>
         tool('factory_workspace', { projectId, action, ...extra }, fail);
-      const b = await cw('series_set_bible', {
+      const art = await cw('art_verify');
+    assert.ok(art.fileIntegrityVerified);
+    const b = await cw('series_set_bible', {
         expectedRevision: 0,
         bible: {
           title: 'Xưởng tí hon',
@@ -126,6 +128,7 @@ test(
           setting: 'Night workshop',
           audience: 'Family',
           initialWorldState: 'Workshop dark; robots find a yellow battery.',
+        artPackSha256: art.manifestSha256,
           characters: profiles.map((x) => ({ characterId: x.characterId, versionId: x.id }))
         }
       });
@@ -222,6 +225,7 @@ test(
         await tool('create_episode', { ...create, budgetUsdMicros: 1 }, true);
         const e = await tool('create_episode', create);
         assert.equal(e.seriesHandoff.episodeNumber, n);
+      assert.equal(e.seriesHandoff.artPackSha256,art.manifestSha256);
         await tool('create_episode', create, true);
         await cw('series_plan', { expectedRevision: 0, episodePlan: content(n + 1) }, true);
         await op('set_production_plan', {
