@@ -22,3 +22,65 @@ jobs:
       - name: Actual local Firestore emulator acceptance
         run: CI=true tools/firestore-test/node_modules/.bin/firebase emulators:exec --only firestore --project demo-thuyen-office --config firebase.json "THUYEN_FIRESTORE_EMULATOR_URL=http://127.0.0.1:8787 node --test --test-concurrency=1 tools/firestore-test/rules.test.mjs test/*.emulator.test.js"
       - run: npm run check
+
+  # This isolated job has no checkout or project code execution with write access.
+  # Only same-repository PRs can emit the owner-approved public status marker.
+  office-ci-signal:
+    needs: test
+    if: ${{ always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && (needs.test.result == 'success' || needs.test.result == 'failure') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      pull-requests: write
+    concurrency:
+      group: office-ci-signal-${{ github.event.pull_request.number }}-${{ github.run_id }}-${{ github.run_attempt }}
+      cancel-in-progress: false
+    steps:
+      - name: Emit minimal Office CI receipt
+        # Official actions/github-script v7.0.1, pinned to full commit.
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea
+        env:
+          OFFICE_TEST_RESULT: ${{ needs.test.result }}
+          OFFICE_RUN_ATTEMPT: ${{ github.run_attempt }}
+        with:
+          script: |
+            // OFFICE_SIGNAL_SCRIPT_BEGIN
+            const { owner, repo } = context.repo;
+            const pr = context.payload.pull_request;
+            const result = process.env.OFFICE_TEST_RESULT;
+            const attempt = process.env.OFFICE_RUN_ATTEMPT;
+            const run = String(context.runId);
+            const sha = pr?.head?.sha;
+            const number = pr?.number;
+            if (context.eventName !== 'pull_request' ||
+                owner !== 'hungle2006' || repo !== 'Video_Thuyen-s_Office' ||
+                pr?.head?.repo?.full_name !== owner + '/' + repo ||
+                !Number.isSafeInteger(number) || number < 1 ||
+                !/^[a-f0-9]{40}$/.test(sha || '') ||
+                !/^\d+$/.test(run) || !/^\d+$/.test(attempt || '') ||
+                !['success', 'failure'].includes(result)) {
+              core.info('Office CI signal skipped: ineligible event.');
+              return;
+            }
+            const current = await github.rest.pulls.get({ owner, repo, pull_number: number });
+            if (current.data.state !== 'open' || current.data.head.sha !== sha ||
+                current.data.head.repo?.full_name !== owner + '/' + repo) {
+              core.info('Office CI signal skipped: stale or closed PR.');
+              return;
+            }
+            const unique = 'OFFICE_CI_DONE v1 ' + sha + ' ' + run + ' ' + attempt;
+            // Search current PR comments, but trust only an exact GitHub Actions bot marker.
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number: number, per_page: 100
+            });
+            if (comments.some(c => c.user?.login === 'github-actions[bot]' &&
+                typeof c.body === 'string' && c.body.split('\n')[0] === unique)) {
+              core.info('Office CI signal already exists.');
+              return;
+            }
+            const body = unique + '\n' +
+              'Test result: ' + (result === 'success' ? 'PASS' : 'FAIL') + '\n' +
+              'CI: https://github.com/' + owner + '/' + repo + '/actions/runs/' + run;
+            const signal = await github.rest.issues.createComment({ owner, repo, issue_number: number, body });
+            core.info('Office status comment created: ' + signal.data.id);
+            // OFFICE_SIGNAL_SCRIPT_END
