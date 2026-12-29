@@ -59,20 +59,22 @@ export function approveShot(s,a){
 }
 export function enqueue(s,a){
  const e=find(s.episodes,a.episodeId);requireThat(e.phase==='production','Production required');
- let assetId=null,versions=null;
+ let assetId=null,versions=null,dialogueTrack=null;
  if(a.type==='inspect'){
   const shot=find(e.shots,a.shotId),v=find(shot.versions,a.versionId);assetId=v.assetId;
  }else if(a.type==='assemble'){
+  dialogueTrack=e.dialogueTrack??null;
   versions=e.shots.map(x=>{const v=x.versions.at(-1);requireThat(v?.status==='approved','All current shots must be owner-approved');return {shotId:x.id,versionId:v.id,assetId:v.assetId,duration:x.duration};});
  }else throw new Error('Unsupported job');
- const old=s.jobs.find(j=>j.episodeId===e.id&&j.type===a.type&&j.assetId===assetId&&JSON.stringify(j.versions)===JSON.stringify(versions)&&['queued','running','succeeded','dead','dead_letter'].includes(j.status));
+ const old=s.jobs.find(j=>j.episodeId===e.id&&j.type===a.type&&j.assetId===assetId&&JSON.stringify(j.versions)===JSON.stringify(versions)&&JSON.stringify(j.dialogueTrack??null)===JSON.stringify(dialogueTrack)&&['queued','running','succeeded','dead','dead_letter'].includes(j.status));
  if(old)return old;
- const j={id:uid(),episodeId:e.id,type:a.type,assetId,versions,status:'queued',attempts:0,createdAt:now(),nextAttemptAt:now()};s.jobs.push(j);event(s,'job.queued',{episodeId:e.id,jobId:j.id});return j;
+ const j={id:uid(),episodeId:e.id,type:a.type,assetId,versions,...(dialogueTrack?{dialogueTrack:structuredClone(dialogueTrack)}:{}),status:'queued',attempts:0,createdAt:now(),nextAttemptAt:now()};s.jobs.push(j);event(s,'job.queued',{episodeId:e.id,jobId:j.id});return j;
 }
 export function finalize(s,a){
  const e=find(s.episodes,a.episodeId),j=find(s.jobs,a.jobId);
  requireThat(e.phase==='production'&&a.confirmed===true&&j.episodeId===e.id&&j.type==='assemble'&&j.status==='succeeded','Successful assembly and owner confirmation required');
  requireThat(e.shots.every((x,i)=>x.versions.at(-1)?.id===j.versions[i]?.versionId&&x.versions.at(-1)?.status==='approved'),'Assembly stale');
+ requireThat(JSON.stringify(j.dialogueTrack??null)===JSON.stringify(e.dialogueTrack??null),'Assembly dialogue revision is stale');
  requireThat(a.rights===true&&a.aiLabel===true,'Rights/AI disclosure must be checked');
  e.phase='final';e.final={assetId:j.result.assetId,jobId:j.id,at:now()};event(s,'episode.final',{episodeId:e.id});return e;
 }
@@ -87,6 +89,7 @@ export function retryJob(s,a){
   requireThat(e.shots.some(x=>x.versions.at(-1)?.assetId===j.assetId),'Inspection version is stale');
  }else if(j.type==='assemble'){
   requireThat(Array.isArray(j.versions)&&j.versions.length===e.shots.length&&e.shots.every((x,i)=>x.versions.at(-1)?.id===j.versions[i].versionId&&x.versions.at(-1)?.status==='approved'),'Assembly is stale');
+  requireThat(JSON.stringify(j.dialogueTrack??null)===JSON.stringify(e.dialogueTrack??null),'Assembly dialogue revision is stale');
  }else requireThat(false,'Unsupported retry type');
  j.manualRetries=(j.manualRetries??0)+1;
  j.status='queued';j.attempts=0;j.nextAttemptAt=now();j.error=null;

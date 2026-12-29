@@ -45,5 +45,5 @@ export function srt(captions){return captions.map((x,i)=>`${i+1}\n${time(x.start
 export function delivery(s,e){
  requireThat(e.phase==='final'&&e.final,'Final owner approval required');requireSources(s,e);
  const j=find(s.jobs,e.final.jobId),asset=find(s.assets,e.final.assetId);requireThat(j.result.sha256===asset.sha256,'Final receipt mismatch');
- return {episodeId:e.id,title:e.title,approvedPackageSha256:e.approvedPackage?.sha256??null,assetId:asset.id,assetSha256:asset.sha256,bytes:asset.bytes,technical:j.result,plan:e.approvedPackage?.payload.productionPlan??null,sources:e.shots.map(x=>({shotId:x.id,versionId:x.versions.at(-1).id,source:x.versions.at(-1).source??null})),subtitlesSrt:srt(e.approvedPackage?.payload.productionPlan?.captions??[]),publicationAuthorized:false};
+ return {episodeId:e.id,title:e.title,approvedPackageSha256:e.approvedPackage?.sha256??null,assetId:asset.id,assetSha256:asset.sha256,bytes:asset.bytes,technical:j.result,dialogueTrack:j.dialogueTrack??null,plan:e.approvedPackage?.payload.productionPlan??null,sources:e.shots.map(x=>({shotId:x.id,versionId:x.versions.at(-1).id,source:x.versions.at(-1).source??null})),subtitlesSrt:srt(e.approvedPackage?.payload.productionPlan?.captions??[]),publicationAuthorized:false};
 }

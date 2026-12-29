@@ -157,6 +157,9 @@ The editable, original Miko & Luna robots now have richer materials, face contro
 ## V3.9 — Animation Studio
 Original 15-second Miko & Luna V2 animation with actual rigid joint keyframes, four cameras and an editable Blender scene. Review the output at `/animation`, or reproduce locally with the bounded CPU renderer. [Animation Engine](docs/animation-engine-v39.md).
 
+### V3.9.1 — Cinematic refinement
+Native 24 fps, improved wrist and foot placement, original V2 assets, and CPU OIDN denoising. Both scene revisions remain available in Animation Studio; [quality refinement notes](docs/animation-cinematic-v391.md).
+
 ## Character & Drama Studio (V4.0)
 Original articulated animal, fruit and household-object prototypes; six-beat Vietnamese 30–45 second drama templates and hash-pinned series planning. [Character & Drama Studio](docs/character-drama-v40.md).
 
@@ -169,3 +172,27 @@ model-neutral shot package from verified, private reference images. Start with
 the 33-second Vietnamese Chợ tí hon pilot or provide a custom 3–8-shot story.
 The output is **not a generated video**, does not execute a provider, and
 does not approve a series or a shot. See [reference-first workflow](docs/hybrid-reference-first.md).
+
+## V4.2 — Xưởng hợp nhất, chạy độc lập không cần MCP
+
+```sh
+npm run start:local
+# Open http://127.0.0.1:3000/v3
+```
+
+The private local terminal generates an ephemeral owner token if one is not
+configured. Enter that token in the UI; the local MCP route is disabled and
+no remote connector is enabled. Do not run this command in public CI logs,
+expose the localhost server or share the token. Existing `npm start` and
+the separate authenticated MCP path remain compatible.
+
+Create episodes and character profiles, import references, review and seal
+the specification, upload external clips or render still-motion clips,
+inspect and manually review scenes, assemble approved versions and download
+the final master, SRT and delivery receipt directly from the Owner Studio.
+Import one continuous PCM WAV dialogue track, optionally retain source
+ambience at reduced gain. Actual speech generation and lip-sync are not
+claimed; use authorized external production or owner-supplied voices.
+
+See [integrated local studio runbook](docs/integrated-local-studio-v42.md)
+for security boundaries, exact merge scope and open acceptance gates.

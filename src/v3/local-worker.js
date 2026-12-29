@@ -2,7 +2,7 @@
 import { unlink } from 'node:fs/promises';
 import * as c from './core.js';
 import {validateStill} from './planning/still-job.js';
-import { execute, mediaPath, workerHealth } from './media.js';
+import { execute, mediaPath, assetExtension, workerHealth } from './media.js';
 
 const isDue = job => job.status === 'queued' &&
   Date.parse(job.nextAttemptAt ?? job.createdAt) <= Date.now();
@@ -70,7 +70,7 @@ export async function startLocalWorker({ dir, view, tx, quota }) {
       } catch (error) {
         if (output) {
           await Promise.all(output.assets.map(asset =>
-            unlink(mediaPath(dir, asset.id, asset.kind === 'video' ? 'mp4' : 'jpg')).catch(() => {})
+            unlink(mediaPath(dir, asset.id, assetExtension(asset))).catch(() => {})
           ));
         }
         await tx(state => {

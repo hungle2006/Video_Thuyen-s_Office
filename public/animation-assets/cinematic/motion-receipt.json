@@ -1,0 +1,937 @@
+{
+  "schemaVersion": 1,
+  "packId": "miko-luna-3d-v2",
+  "fps": 24,
+  "frames": 360,
+  "durationSeconds": 15.0,
+  "cameras": [
+    {
+      "frame": 1,
+      "name": "01 \u2022 The workshop goes dark"
+    },
+    {
+      "frame": 97,
+      "name": "02 \u2022 Miko lifts the last cell"
+    },
+    {
+      "frame": 205,
+      "name": "03 \u2022 Luna reconnects"
+    },
+    {
+      "frame": 289,
+      "name": "04 \u2022 A little light returns"
+    }
+  ],
+  "motionSampleUniqueTransforms": {
+    "MIKO_ROOT": 3,
+    "MIKO_head": 8,
+    "MIKO_shoulder_R": 8,
+    "MIKO_elbow_R": 8,
+    "MIKO_knee_R": 8,
+    "MIKO_eye_L": 8,
+    "LUNA_ROOT": 3,
+    "LUNA_head": 8,
+    "LUNA_shoulder_R": 8,
+    "LUNA_elbow_R": 8,
+    "LUNA_knee_R": 8,
+    "LUNA_eye_L": 8
+  },
+  "contactSamples": [
+    {
+      "frame": 115,
+      "character": "MIKO",
+      "wristTargetError": 0.0,
+      "wrist": [
+        -0.3296,
+        -0.5373,
+        0.9579
+      ],
+      "cell": [
+        0.0,
+        -0.52,
+        0.94
+      ],
+      "reachWeight": 0.9963,
+      "fingertipRadius": 0.1257,
+      "fingertipHeightError": 0.0174
+    },
+    {
+      "frame": 115,
+      "character": "LUNA",
+      "wristTargetError": 0.0,
+      "wrist": [
+        0.2571,
+        -0.2855,
+        0.8464
+      ],
+      "cell": [
+        0.0,
+        -0.52,
+        0.94
+      ],
+      "reachWeight": 0.0,
+      "fingertipRadius": 0.2099,
+      "fingertipHeightError": 0.2005
+    },
+    {
+      "frame": 153,
+      "character": "MIKO",
+      "wristTargetError": 0.0,
+      "wrist": [
+        -0.3899,
+        -0.618,
+        1.378
+      ],
+      "cell": [
+        -0.0599,
+        -0.6,
+        1.36
+      ],
+      "reachWeight": 1.0,
+      "fingertipRadius": 0.125,
+      "fingertipHeightError": 0.0237
+    },
+    {
+      "frame": 153,
+      "character": "LUNA",
+      "wristTargetError": 0.0,
+      "wrist": [
+        0.237,
+        -0.2955,
+        0.9165
+      ],
+      "cell": [
+        -0.0599,
+        -0.6,
+        1.36
+      ],
+      "reachWeight": 0.1478,
+      "fingertipRadius": 0.2574,
+      "fingertipHeightError": 0.4858
+    },
+    {
+      "frame": 201,
+      "character": "MIKO",
+      "wristTargetError": 0.0,
+      "wrist": [
+        -0.3102,
+        -0.5781,
+        1.3182
+      ],
+      "cell": [
+        0.0198,
+        -0.5601,
+        1.3002
+      ],
+      "reachWeight": 1.0,
+      "fingertipRadius": 0.1248,
+      "fingertipHeightError": 0.0248
+    },
+    {
+      "frame": 201,
+      "character": "LUNA",
+      "wristTargetError": 0.0,
+      "wrist": [
+        0.3198,
+        -0.5781,
+        1.3182
+      ],
+      "cell": [
+        0.0198,
+        -0.5601,
+        1.3002
+      ],
+      "reachWeight": 1.0,
+      "fingertipRadius": 0.1238,
+      "fingertipHeightError": 0.0217
+    },
+    {
+      "frame": 245,
+      "character": "MIKO",
+      "wristTargetError": 0.0,
+      "wrist": [
+        -0.2301,
+        -0.568,
+        1.2381
+      ],
+      "cell": [
+        0.0999,
+        -0.55,
+        1.2201
+      ],
+      "reachWeight": 1.0,
+      "fingertipRadius": 0.125,
+      "fingertipHeightError": 0.024
+    },
+    {
+      "frame": 245,
+      "character": "LUNA",
+      "wristTargetError": 0.0,
+      "wrist": [
+        0.3999,
+        -0.568,
+        1.2381
+      ],
+      "cell": [
+        0.0999,
+        -0.55,
+        1.2201
+      ],
+      "reachWeight": 1.0,
+      "fingertipRadius": 0.1237,
+      "fingertipHeightError": 0.0225
+    },
+    {
+      "frame": 277,
+      "character": "MIKO",
+      "wristTargetError": 0.0,
+      "wrist": [
+        -0.1886,
+        -0.2793,
+        0.9608
+      ],
+      "cell": [
+        0.1,
+        -0.55,
+        1.22
+      ],
+      "reachWeight": 0.1499,
+      "fingertipRadius": 0.2139,
+      "fingertipHeightError": 0.3522
+    },
+    {
+      "frame": 277,
+      "character": "LUNA",
+      "wristTargetError": 0.0,
+      "wrist": [
+        0.4,
+        -0.568,
+        1.238
+      ],
+      "cell": [
+        0.1,
+        -0.55,
+        1.22
+      ],
+      "reachWeight": 1.0,
+      "fingertipRadius": 0.1238,
+      "fingertipHeightError": 0.0222
+    },
+    {
+      "frame": 360,
+      "character": "MIKO",
+      "wristTargetError": 0.0,
+      "wrist": [
+        -0.1975,
+        -0.26,
+        0.9098
+      ],
+      "cell": [
+        0.1,
+        -0.55,
+        1.22
+      ],
+      "reachWeight": 0.0,
+      "fingertipRadius": 0.274,
+      "fingertipHeightError": 0.4557
+    },
+    {
+      "frame": 360,
+      "character": "LUNA",
+      "wristTargetError": 0.0,
+      "wrist": [
+        0.4,
+        -0.568,
+        1.238
+      ],
+      "cell": [
+        0.1,
+        -0.55,
+        1.22
+      ],
+      "reachWeight": 1.0,
+      "fingertipRadius": 0.1238,
+      "fingertipHeightError": 0.0219
+    }
+  ],
+  "footPlantSamples": [
+    {
+      "frame": 12,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 12,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 12,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 12,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 24,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 24,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 24,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 24,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 36,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 36,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 48,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.00311
+    },
+    {
+      "frame": 48,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.00749
+    },
+    {
+      "frame": 60,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.00669
+    },
+    {
+      "frame": 60,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.01408
+    },
+    {
+      "frame": 72,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 72,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 84,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 84,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 84,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 84,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 96,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 96,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 96,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 96,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 108,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 108,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 108,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 108,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 120,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 120,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 120,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 120,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 132,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 132,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 132,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 132,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 144,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 144,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 144,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 144,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 156,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 156,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 156,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 156,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 168,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 168,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 168,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 168,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 180,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 180,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 180,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 180,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 192,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 192,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 192,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 192,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 204,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 204,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 204,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 204,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 216,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 216,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 216,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 216,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 228,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 228,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 228,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 228,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 240,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 240,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 240,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 240,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 252,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 252,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 252,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 252,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 264,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 264,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 264,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 264,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 276,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 276,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 276,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 276,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 288,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 288,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 288,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 288,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 300,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 300,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 300,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 300,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 312,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 312,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 312,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 312,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 324,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 324,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 324,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 324,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 336,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 336,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 336,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 336,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 348,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 348,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 348,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 348,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 360,
+      "actor": "MIKO",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 360,
+      "actor": "MIKO",
+      "side": "R",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 360,
+      "actor": "LUNA",
+      "side": "L",
+      "ankleTargetError": 0.0
+    },
+    {
+      "frame": 360,
+      "actor": "LUNA",
+      "side": "R",
+      "ankleTargetError": 0.0
+    }
+  ],
+  "engine": "Blender Cycles CPU + OIDN",
+  "denoising": "RGB_ALBEDO_NORMAL",
+  "nativeFrames": true,
+  "animationAuthoring": "rigid-joint keyframes",
+  "music": false,
+  "externalProviders": false
+}

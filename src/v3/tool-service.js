@@ -21,12 +21,12 @@ export function createToolService({dir,view,tx,cfg,checkedHealth}){
   for(const r of refs){const a=c.find(s.assets,r.assetId);c.requireThat(a.sha256===r.sha256&&a.bytes===r.bytes,'Reference changed since approval');await verifyAsset(dir,a);}
   return pkg;
  }
- async function call(name,a,r,requestId){
+ async function call(name,a,r,requestId,transport="mcp"){
   c.requireThat(Object.hasOwn(defs,name),'Unknown MCP tool');c.requireThat(hasScope(r,name),'Tool scope denied');validate(a,defs[name][2]);
   const s=view(),scope=gateScope(r);
   const e=Object.hasOwn(a,'episodeId')?p.accessibleEpisode(s,scope,a.episodeId):null;
   const project=Object.hasOwn(a,'projectId')?p.accessibleProject(s,scope,a.projectId):null;
-  const mutateTool=fn=>tx(s=>p.recurring(s,name,a,scope,()=>{const out=fn(s);if(out?.id)c.event(s,'mcp.mutated',{episodeId:e?.id??(name==='create_episode'?out.id:undefined),requestId,tool:name});return out;}));
+  const mutateTool=fn=>tx(s=>p.recurring(s,name,a,scope,()=>{const out=fn(s);if(out?.id)c.event(s,transport==='owner-local'?'owner.studio_mutated':'mcp.mutated',{episodeId:e?.id??(name==='create_episode'?out.id:undefined),requestId,tool:name});return out;}));
   switch(name){
    case 'create_episode':return mutateTool(s=>{const project=p.chooseEpisodeProject(s,a,scope),e=c.episode(s,a);e.projectId=project.id;if(a.factoryCampaignId!==undefined){e.factoryHandoff=approvedFactory(s,project.id,a.factoryCampaignId);c.requireThat(e.budgetUsdMicros===0&&e.shots.reduce((n,x)=>n+x.duration,0)===e.factoryHandoff.durationSeconds,'Campaign duration or free-only budget mismatch');}if(a.pipelineId!==undefined)e.productionPlan=buildPlan(e,{pipelineId:a.pipelineId});if(a.seriesPlanId!==undefined)e.seriesHandoff=bindSeriesEpisode(s,project,e,a);return e;});
    case 'list_episodes':{const rows=s.episodes.filter(e=>(!scope||scope.has(e.projectId))&&(!project||e.projectId===project.id)).map(({id,title,series,phase,projectId})=>({id,title,series,phase,projectId}));return a.limit===undefined&&a.offset===undefined?rows.slice(0,100):page(a,rows);}

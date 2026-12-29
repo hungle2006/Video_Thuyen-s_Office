@@ -28,3 +28,20 @@ test('tampered video and motion receipts fail closed',async()=>{
   await assert.rejects(()=>verifyAnimationPack(dir),/hash mismatch/);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+test('cinematic revision preserves immutable V3.9 and measures 24 fps contact and foot plants',async()=>{
+ const {verifyAnimationVersion,cinematicId,animationProfile}=await import('../src/v3/animation/pack.js');
+ const old=await verifyAnimationVersion(),high=await verifyAnimationVersion(cinematicId);
+ assert.equal(old.manifestSha256,'22c3d5d593d4914d3bac31f2272cd527cf6bfba8a395a0b92e8b248656c00cf4');
+ assert.equal(old.technical.frameCount,180);
+ assert.equal(high.profile.fps,24);assert.equal(high.technical.frameCount,360);
+ assert.equal(high.technical.width,360);assert.equal(high.technical.height,640);
+ assert.equal(high.receipt.nativeFrames,true);assert.equal(high.receipt.denoising,'RGB_ALBEDO_NORMAL');
+ assert.ok(high.receipt.footPlantSamples.length>=100);
+ assert.ok(high.receipt.footPlantSamples.every(x=>x.ankleTargetError<=.025));
+ assert.notEqual(old.manifestSha256,high.manifestSha256);
+ assert.equal(high.productionReady,false);
+ await assert.rejects(()=>verifyAnimationVersion('../'));
+ const catalog=await animationAction({id:'example'},{action:'animation_catalog',projectId:'example'});
+ assert.equal(catalog.scenes.length,2);assert.equal(animationProfile(cinematicId).shots[3].endFrame,360);
+});

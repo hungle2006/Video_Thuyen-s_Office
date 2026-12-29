@@ -22,6 +22,8 @@ jobs:
       - name: Actual local Firestore emulator acceptance
         run: CI=true tools/firestore-test/node_modules/.bin/firebase emulators:exec --only firestore --project demo-thuyen-office --config firebase.json "THUYEN_FIRESTORE_EMULATOR_URL=http://127.0.0.1:8787 node --test --test-concurrency=1 tools/firestore-test/rules.test.mjs test/*.emulator.test.js"
       - run: npm run check
+      - name: Modal event receipt tests
+        run: cd tools/modal-events && python -m unittest -v
 
   # This isolated job has no checkout or project code execution with write access.
   # Only same-repository PRs can emit the owner-approved public status marker.

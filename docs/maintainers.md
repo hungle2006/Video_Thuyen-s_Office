@@ -23,7 +23,7 @@ flowchart TD
 | Layer | Responsibility | Must not do |
 | --- | --- | --- |
 | Local composition | Wire trusted dependencies, scopes, scheduling | Model calls, business rules in route handlers |
-| MCP catalog + HTTP | Stable 23 public tool schemas, JSON-RPC | Owner-only approvals, arbitrary file I/O |
+| MCP catalog + HTTP | Stable 24 local tool schemas (23 original + factory), JSON-RPC | Owner-only approvals, arbitrary file I/O |
 | Tool service | Authorize project context; call domain | Bypass review, spend funds |
 | Domain | State transitions, immutable versions, approvals | HTTP, FS, network |
 | Owner API | Validate human confirmations, digest, evidence | Grant AI owner access |
@@ -55,7 +55,10 @@ admin-wide installs; for the portable Cloud SDK, put its bin folder on PATH
 for the specific worker process only. The owner authorizes Google sign-in.
 Cloud ticks remain disabled unless the isolated acceptance run is approved.
 
-To start the authenticated local UI from a Windows PowerShell terminal in
+For the owner-only local studio, run `npm.cmd run start:local` and use the
+private terminal token. No MCP connection is required.
+
+To start the authenticated local UI with optional local MCP from a Windows PowerShell terminal in
 the repository (without committing or persisting tokens):
 
 ```powershell
@@ -85,7 +88,7 @@ the job's attempts. No external paid generation is triggered.
 ## Known boundaries
 
 The local JSON store is intentionally single-process; multi-process locking,
-crash-orphan cleanup and full remote 23-tool parity are not implemented.
+crash-orphan cleanup and full remote local-tool parity are not implemented.
 Media verification is integrity evidence, not AI visual quality inference.
 R2/Queue cloud acceptance, resource-bound OAuth, keyless IAM and live ChatGPT
 registration remain explicit gates. Do not export a bearer token or relax
