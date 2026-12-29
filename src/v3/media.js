@@ -4,6 +4,7 @@ import {mkdir,lstat,unlink,open} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
+import {validateStill} from './planning/still-job.js';
 import {find,uid,requireThat} from './core.js';
 const exec=promisify(execFile);
 const run=(cmd,args)=>exec(cmd,args,{timeout:180000,maxBuffer:1024*1024,windowsHide:true});
@@ -34,6 +35,13 @@ export async function probe(path){
  requireThat(v&&v.width>0&&v.height>0&&v.width*v.height<=4096*2160&&Number.isFinite(duration)&&duration>0&&duration<=600,'Invalid or oversized video duration');
  return {width:v.width,height:v.height,duration,fps:v.avg_frame_rate,codec:v.codec_name,audio:!!a,technicalPass:v.width>=360&&v.height>=640&&Math.abs(v.width/v.height-9/16)<0.02};
 }
+// Technical evidence, not a judgment of narration, music rights or artistic quality.
+async function audioEvidence(path,hasAudio){
+ if(!hasAudio)return {state:'no_audio_stream',meanDb:null,peakDb:null};
+ const {stderr}=await run('ffmpeg',['-nostdin','-hide_banner','-v','info','-protocol_whitelist','file,pipe','-f','mov','-enable_drefs','0','-i',path,'-vn','-af','volumedetect','-threads','1','-f','null','-']);
+ const get=k=>{const m=stderr.match(new RegExp(k+': (-?\\d+(?:\\.\\d+)?) dB'));return m?Number(m[1]):null;};
+ const meanDb=get('mean_volume'),peakDb=get('max_volume');return {state:meanDb===null||peakDb===null?'unavailable':meanDb<=-60?'near_silent':peakDb>=-0.1?'near_full_scale':'measured',meanDb,peakDb};
+}
 export async function workerHealth(){
  try{const [{stdout:v},{stdout:p}]=await Promise.all([run('ffmpeg',['-version']),run('ffprobe',['-version'])]);return {ready:true,ffmpeg:v.split('\n')[0].slice(0,150),ffprobe:p.split('\n')[0].slice(0,150)};}catch{return {ready:false,reason:'FFmpeg/FFprobe unavailable'};}
 }
@@ -43,6 +51,7 @@ export async function execute(dir,s,j){
  try{
   if(j.type==='inspect'){
    const a=find(s.assets,j.assetId),p=await verifyAsset(dir,a);const result=await probe(p),frames=[];
+   result.audioEvidence=await audioEvidence(p,result.audio);
    for(const f of [0.05,0.5,0.95]){
     const id=uid(),time=Math.min(result.duration-0.02,result.duration*f),frame=await output(id,'jpg');
     await ff(['-ss',String(Math.max(0,time)),'-protocol_whitelist','file,pipe','-f','mov','-enable_drefs','0','-i',p,'-frames:v','1','-vf','scale=360:-2','-threads','1',frame]);
@@ -50,6 +59,14 @@ export async function execute(dir,s,j){
     frames.push({id,kind:'frame',parentId:a.id,episodeId:j.episodeId,atSeconds:Math.max(0,time),integritySource:'generated_sha256',...(await integrity(frame))});
    }
    return {result:{...result,frames:frames.map(x=>({id:x.id,atSeconds:x.atSeconds,sha256:x.sha256}))},assets:frames};
+  }
+  if(j.type==='still_render'){
+   const a=validateStill(s,j),input=await verifyAsset(dir,a),id=uid(),out=await output(id);await probeImage(input);
+   const d=j.duration,base='scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,setsar=1';
+   const filter=j.motion==='static'?base:base+",zoompan=z='min(1.08,1+0.08*on/"+Math.max(1,d*30-1)+")':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d="+(d*30)+":s=720x1280:fps=30";
+   const args=['-protocol_whitelist','file,pipe',...(j.motion==='static'?['-f','image2','-loop','1','-framerate','30','-pattern_type','none']:['-f','mjpeg']),'-i',input,'-vf',filter,'-t',String(d),'-r','30','-an','-c:v','libx264','-threads','2','-filter_threads','1','-preset','veryfast','-pix_fmt','yuv420p','-movflags','+faststart',out];
+   await ff(args);const info=await probe(out);requireThat(info.technicalPass&&Math.abs(info.duration-d)<=0.25,'Still render validation failed');const receipt=await integrity(out);
+   return {result:{assetId:id,...info,sha256:receipt.sha256,referenceSha256:a.sha256,motion:j.motion},assets:[{id,kind:'video',episodeId:j.episodeId,...receipt,integritySource:'generated_sha256',name:'still-render.mp4',info}]};
   }
   requireThat(j.type==='assemble','Unsupported media job');
   const inputs=await Promise.all(j.versions.map(v=>verifyAsset(dir,find(s.assets,v.assetId))));const id=uid(),out=await output(id);
@@ -62,6 +79,9 @@ export async function execute(dir,s,j){
   }
   filters.push(j.versions.map((_,i)=>'[v'+i+'][a'+i+']').join('')+'concat=n='+inputs.length+':v=1:a=1[v][a]');
   await ff([...args,'-filter_complex_threads','1','-filter_complex',filters.join(';'),'-map','[v]','-map','[a]','-c:v','libx264','-threads','2','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-movflags','+faststart',out]);
-  const p=await probe(out),receipt=await integrity(out);return {result:{assetId:id,...p,sha256:receipt.sha256},assets:[{id,kind:'video',episodeId:j.episodeId,...receipt,integritySource:'generated_sha256',name:'assembled.mp4'}]};
+  const p=await probe(out),targetSeconds=j.versions.reduce((n,v)=>n+v.duration,0);
+  requireThat(p.technicalPass&&Math.abs(p.duration-targetSeconds)<=0.25,'Rendered output fails duration or aspect validation');
+  p.audioEvidence=await audioEvidence(out,p.audio);p.targetSeconds=targetSeconds;
+  const receipt=await integrity(out);return {result:{assetId:id,...p,sha256:receipt.sha256},assets:[{id,kind:'video',episodeId:j.episodeId,...receipt,integritySource:'generated_sha256',name:'assembled.mp4'}]};
  }catch(err){await Promise.all(paths.map(p=>unlink(p).catch(()=>{})));throw err;}
 }

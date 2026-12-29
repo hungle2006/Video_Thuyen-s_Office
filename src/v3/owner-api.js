@@ -2,11 +2,17 @@
 import * as c from './core.js';
 import * as p from './production.js';
 import {verifyAsset} from './media.js';
+import {catalog} from './planning/catalog.js';
+import {setPlan,recordSource,requireSources,requireSource,delivery} from './planning/plan.js';
+import {queueStill} from './planning/still-job.js';
 import {mime} from './security.js';
-const owners={record_cost:c.ledger,approve_shot:c.approveShot,approve_final:c.finalize,create_project:p.createProject,retry_job:c.retryJob};
+const owners={record_cost:c.ledger,approve_shot:c.approveShot,approve_final:c.finalize,create_project:p.createProject,retry_job:c.retryJob,set_production_plan:setPlan,record_source:recordSource,render_still:queueStill};
 export function createOwnerApi({view,tx,dir,json,body}){
  return async function ownerApi(req,res,path){
   if(req.method==='GET'&&path==='/api/v3/state'){json(res,200,view());return true;}
+  if(req.method==='GET'&&path==='/api/v3/pipelines'){json(res,200,{pipelines:catalog});return true;}
+  const deliveryPath=path.match(/^\/api\/v3\/delivery\/([\w-]+)$/);
+  if(req.method==='GET'&&deliveryPath){const s=view(),e=c.find(s.episodes,deliveryPath[1]),report=delivery(s,e);await verifyAsset(dir,c.find(s.assets,report.assetId));json(res,200,report);return true;}
   const op=path.match(/^\/api\/v3\/owner\/(\w+)$/);
   if(req.method==='POST'&&op){
    if(mime(req)!=='application/json'){json(res,415,{error:'JSON required'});return true;}
@@ -33,6 +39,7 @@ export function createOwnerApi({view,tx,dir,json,body}){
     // Re-check actual bytes at the final human gate, not just on download.
     if(op[1]==='approve_shot'){
      const e=c.find(s.episodes,a.episodeId),shot=c.find(e.shots,a.shotId),v=c.find(shot.versions,a.versionId);
+     requireSource(s,e,shot);
      c.requireThat(v.status==='reviewed'&&v.review,'Current reviewed version required');
      const j=c.find(s.jobs,v.review.jobId);
      c.requireThat(j.status==='succeeded'&&j.assetId===v.assetId&&j.result?.frames?.length===3,'Inspection evidence missing');
@@ -48,9 +55,10 @@ export function createOwnerApi({view,tx,dir,json,body}){
      c.requireThat(j.episodeId===a.episodeId&&j.type==='assemble'&&j.status==='succeeded','Successful assembly required');
      const asset=c.find(s.assets,j.result.assetId);
      c.requireThat(asset.episodeId===a.episodeId&&asset.sha256===j.result.sha256,'Assembly receipt mismatch');
+     requireSources(s,c.find(s.episodes,a.episodeId));
      await verifyAsset(dir,asset);
     }
-    json(res,200,await tx(s=>owners[op[1]](s,a)));return true;
+    json(res,200,await tx(s=>{if(op[1]==='approve_shot'){const e=c.find(s.episodes,a.episodeId);requireSource(s,e,c.find(e.shots,a.shotId));}if(op[1]==='approve_final')requireSources(s,c.find(s.episodes,a.episodeId));return owners[op[1]](s,a);}));return true;
    }
   }
 

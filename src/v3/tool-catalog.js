@@ -7,7 +7,7 @@ const shot=schema({duration:integer,prompt:string,acceptance:string});
 const issue=schema({startMs:integer,endMs:integer,severity:string,evidence:string,correction:string,category:string,confidence:integer},['startMs','endMs','severity','evidence','correction']);
 const episodeId={episodeId:string},projectId={projectId:string},versionId={...episodeId,shotId:string,versionId:string};
 export const defs={
- create_episode:['Create episode in a project; optional requestId deduplicates retries','memory',schema({title:string,series:string,projectId:string,script:string,budgetCredits:integer,budgetUsdMicros:integer,shots:arr(shot),requestId:string},['title','series','script','budgetCredits','shots'])],
+ create_episode:['Create episode in a project; optional requestId deduplicates retries','memory',schema({title:string,series:string,projectId:string,script:string,budgetCredits:integer,budgetUsdMicros:integer,shots:arr(shot),pipelineId:string,requestId:string},['title','series','script','budgetCredits','shots'])],
  list_episodes:['List accessible project episodes','read',schema({projectId:string,limit:integer,offset:integer},[])],
  get_episode:['Read script, shot versions, budget and memory','read',schema(episodeId)],
  save_memory:['Append timestamped world-state or production evidence; optional requestId deduplicates retries','memory',schema({...episodeId,kind:string,note:string,requestId:string},['episodeId','kind','note'])],

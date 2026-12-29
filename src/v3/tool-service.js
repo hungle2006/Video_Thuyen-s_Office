@@ -2,6 +2,7 @@ import {readFile} from 'node:fs/promises';
 import * as c from './core.js';
 import * as p from './production.js';
 import {verifyAsset} from './media.js';
+import {buildPlan,requireSources} from './planning/plan.js';
 import {defs,validate} from './tool-catalog.js';
 
 function page(a,list,max=100){const limit=c.integer(a.limit??max,'limit',1,max),offset=c.integer(a.offset??0,'offset',0,1e8);return {items:list.slice(offset,offset+limit),total:list.length,nextOffset:offset+limit<list.length?offset+limit:null};}
@@ -21,7 +22,7 @@ export function createToolService({dir,view,tx,cfg,checkedHealth}){
   const project=Object.hasOwn(a,'projectId')?p.accessibleProject(s,scope,a.projectId):null;
   const mutateTool=fn=>tx(s=>p.recurring(s,name,a,scope,()=>{const out=fn(s);if(out?.id)c.event(s,'mcp.mutated',{episodeId:e?.id??(name==='create_episode'?out.id:undefined),requestId,tool:name});return out;}));
   switch(name){
-   case 'create_episode':return mutateTool(s=>{const project=p.chooseEpisodeProject(s,a,scope),e=c.episode(s,a);e.projectId=project.id;return e;});
+   case 'create_episode':return mutateTool(s=>{const project=p.chooseEpisodeProject(s,a,scope),e=c.episode(s,a);e.projectId=project.id;if(a.pipelineId!==undefined)e.productionPlan=buildPlan(e,{pipelineId:a.pipelineId});return e;});
    case 'list_episodes':{const rows=s.episodes.filter(e=>(!scope||scope.has(e.projectId))&&(!project||e.projectId===project.id)).map(({id,title,series,phase,projectId})=>({id,title,series,phase,projectId}));return a.limit===undefined&&a.offset===undefined?rows.slice(0,100):page(a,rows);}
    case 'list_projects':return s.projects.filter(x=>!scope||scope.has(x.id)).map(({id,title,createdAt})=>({id,title,createdAt}));
    case 'get_episode':return e;
@@ -34,7 +35,7 @@ export function createToolService({dir,view,tx,cfg,checkedHealth}){
    case 'list_assets':return page(a,s.assets.filter(x=>x.episodeId===e.id));
    case 'get_asset':{const asset=p.accessibleAsset(s,scope,a.assetId);await verifyAsset(dir,asset);return {...asset,integrityVerified:true};}
    case 'inspect_video':case 'extract_keyframes':return tx(s=>c.enqueue(s,{...a,type:'inspect'}));
-   case 'assemble_video':return tx(s=>c.enqueue(s,{...a,type:'assemble'}));
+   case 'assemble_video':return tx(s=>{requireSources(s,p.accessibleEpisode(s,scope,a.episodeId));return c.enqueue(s,{...a,type:'assemble'});});
    case 'get_job_status':return p.accessibleJob(s,scope,a.jobId);
    case 'get_worker_health':{const grouped={};for(const j of s.jobs.filter(j=>!scope||scope.has(c.find(s.episodes,j.episodeId).projectId)))grouped[j.status]=(grouped[j.status]??0)+1;return {...await checkedHealth(),busy:!!grouped.running,jobCounts:grouped,mode:'local-single-worker'};}
    case 'get_keyframe':{const asset=p.accessibleAsset(s,scope,a.assetId);c.requireThat(['frame','reference'].includes(asset.kind),'Not an image');return {image:(await readFile(await verifyAsset(dir,asset))).toString('base64'),atSeconds:asset.atSeconds??null};}

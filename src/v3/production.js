@@ -54,7 +54,7 @@ export function packagePayload(s,e){
  return {schemaVersion:3,projectId:p.id,episodeId:e.id,title:e.title,series:e.series,script:e.script,
   shots:e.shots.map(({id,number,duration,prompt,acceptance,references})=>({id,number,duration,prompt,acceptance,references:[...references],referenceReceipts:references.map(id=>{const a=find(s.assets,id);requireThat(a.kind==='reference'&&a.episodeId===e.id&&typeof a.sha256==='string','Reference missing integrity metadata');return {assetId:a.id,sha256:a.sha256,bytes:a.bytes};})})),
   characters:p.characters.map(c=>({...c.versions.at(-1),characterId:c.id,name:c.name,referenceReceipts:c.versions.at(-1).referenceAssetIds.map(id=>{const a=find(s.assets,id);requireThat(typeof a.sha256==='string','Character reference integrity missing');return {assetId:a.id,sha256:a.sha256,bytes:a.bytes};})})),memory:structuredClone(e.memory),
-  budgetCredits:e.budget,budgetUsdMicros:e.budgetUsdMicros,externalSpendingAuthorized:false};
+  ...(e.productionPlan?{productionPlan:structuredClone(e.productionPlan)}:{}),budgetCredits:e.budget,budgetUsdMicros:e.budgetUsdMicros,externalSpendingAuthorized:false};
 }
 export function sealPackage(s,e){
  requireThat(!e.approvedPackage,'Package already sealed');const payload=packagePayload(s,e);requireThat(Buffer.byteLength(JSON.stringify(payload))<=1024*1024,'Production package exceeds 1 MiB metadata limit');

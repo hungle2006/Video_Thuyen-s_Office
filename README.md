@@ -116,3 +116,12 @@ See [Firestore rules](docs/firestore-schema.md) and [keyless identity setup](doc
 Xem [báo cáo staging](docs/staging-deployment-status.md) về các bước đã thực
 hiện và các điều kiện còn phải nghiệm thu. Local vẫn là đường sản xuất chính
 cho đến khi remote OAuth / IAM / R2 / Queue có bằng chứng nghiệm thu thực tế.
+
+## V3.5 — Studio planning và dựng clip offline
+
+12 loại kế hoạch video, timeline từng cảnh, phụ đề SRT, xác nhận quyền nguồn
+trên từng phiên bản, dựng clip từ ảnh đã duyệt bằng FFmpeg, kiểm tra âm lượng
+và xuất hồ sơ bàn giao có SHA-256. Giữ nguyên 23 MCP tools (thêm tùy chọn
+`pipelineId` khi tạo tập), Firebase/R2/Queue và các cổng duyệt. Không tự gọi
+model, tải stock, sinh nhạc hay đăng video. Xem [đối chiếu OpenMontage và hướng
+dẫn đầy đủ](docs/openmontage-inspired-v35.md).
