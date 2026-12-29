@@ -7,6 +7,7 @@ import {setPlan,recordSource,requireSources,requireSource,delivery} from './plan
 import {verifyArtVersion,verifyPinnedArtPack,isArtAction,artAction} from './art/pack.js';
 import {verifyAnimationPack,animationAction,isAnimationAction} from './animation/pack.js';
 import {verifyCharacterPack} from './characters/pack.js';
+import {hybridAction,isHybridAction} from './hybrid/plan.js';
 import {characterAction,isCharacterAction,dramaCatalog} from './characters/drama.js';
 import {approveBible,approveSeriesPlan,checkpoint,bibleSnapshot} from './series/continuity.js';
 import {factoryOperation,approveFactory} from './factory/intake.js';
@@ -47,6 +48,7 @@ export function createOwnerApi({view,tx,dir,json,body}){
    }
    if(Object.hasOwn(owners,op[1])){
     const a=await body(req),s=view();
+    if(op[1]==='factory_workspace'&&isHybridAction(a.action)){json(res,200,await hybridAction({dir,state:s,scope:null,project:p.accessibleProject(s,null,a.projectId),args:a}));return true;}
     if(op[1]==='factory_workspace'&&isCharacterAction(a.action)){json(res,200,await characterAction(p.accessibleProject(s,null,a.projectId),a));return true;}
     if(op[1]==='factory_workspace'&&isAnimationAction(a.action)){json(res,200,await animationAction(p.accessibleProject(s,null,a.projectId),a));return true;}
     if(op[1]==='factory_workspace'&&isArtAction(a.action)){p.accessibleProject(s,null,a.projectId);json(res,200,await artAction(a));return true;}

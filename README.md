@@ -159,3 +159,13 @@ Original 15-second Miko & Luna V2 animation with actual rigid joint keyframes, f
 
 ## Character & Drama Studio (V4.0)
 Original articulated animal, fruit and household-object prototypes; six-beat Vietnamese 30–45 second drama templates and hash-pinned series planning. [Character & Drama Studio](docs/character-drama-v40.md).
+
+## V4.1 — Hybrid reference-first cinematic drama (local draft)
+
+The original articulated Blender kits remain available as technical references.
+For cinematic drama, the new project-scoped `factory_workspace` actions
+`hybrid_catalog`, `hybrid_clarify`, and `hybrid_plan` author a timed,
+model-neutral shot package from verified, private reference images. Start with
+the 33-second Vietnamese Chợ tí hon pilot or provide a custom 3–8-shot story.
+The output is **not a generated video**, does not execute a provider, and
+does not approve a series or a shot. See [reference-first workflow](docs/hybrid-reference-first.md).
