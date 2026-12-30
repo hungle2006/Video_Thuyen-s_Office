@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thuyen’s Office · Archive & Recipe</title><link rel="stylesheet" href="/styles.css"><script defer src="/archive.js"></script></head>
+<body><main>
+<header><div><p><a href="/factory">← Factory</a></p><h1>Kho lưu trữ &amp; Công thức sản xuất</h1><p>Chỉ lưu metadata riêng tư cục bộ. Không tải tệp, không chạy model, không tự đăng.</p></div></header>
+<section class="card"><h2>Kết nối chủ sở hữu</h2><label for="token">Owner token (chỉ trong bộ nhớ)</label><input id="token" type="password" autocomplete="off"><button id="connect" class="primary">Kết nối / Tải lại</button><button id="disconnect" class="secondary">Ngắt kết nối</button><p id="notice" role="status"></p></section>
+<section class="card"><h2>Danh mục dự án</h2><p>Các mã tệp chỉ là tham chiếu; chưa xác minh nội dung hoặc quyền sở hữu. Không dán URL, khóa API hoặc token vào manifest.</p><div id="catalog"></div><button id="export" class="secondary" disabled>Xuất JSON metadata riêng tư</button></section>
+<section class="card"><h2>Nhập manifest</h2><label for="manifestFile">Chọn tệp JSON riêng tư (tùy chọn)</label><input id="manifestFile" type="file" accept="application/json,.json"><label for="manifest">JSON (schemaVersion 1)</label><textarea id="manifest" rows="10" placeholder='{"schemaVersion":1,"productions":[]}'></textarea><button id="preview" class="secondary" disabled>Xem trước / tính SHA-256</button><pre class="spec-review" id="previewResult"></pre><label><input id="confirmed" type="checkbox" disabled> Tôi đã kiểm tra nội dung riêng tư và xác nhận lưu đúng bản xem trước.</label><button id="import" class="primary" disabled>Nhập bản đã xác nhận</button></section>
+<section class="card"><h2>Công thức series 3D</h2><p>Google Flow: <a href="https://flow.google/" target="_blank" rel="noopener noreferrer">mở giao diện chính thức</a>. Dùng credit miễn phí còn lại, xuất clip rồi nhập vào Office. Chưa kết nối API hoặc tự gửi yêu cầu.</p><p>Khung lập kế hoạch để biên kịch hoàn thiện, không phải kịch bản hoặc video đã tạo.</p>
+<label for="title">Tên series</label><input id="title" maxlength="200">
+<label for="premise">Ý tưởng, bí mật và động cơ nhân vật</label><textarea id="premise" rows="4" maxlength="1500"></textarea>
+<label for="family">Loại nhân vật</label><select id="family"><option value="">Chọn</option><option value="fruit">Trái cây</option><option value="animal">Động vật</option><option value="object">Đồ vật</option><option value="robot">Robot</option></select>
+<label for="audience">Khán giả</label><select id="audience"><option value="">Chọn</option><option value="all_ages">Mọi lứa tuổi</option><option value="mature">Trưởng thành</option></select>
+<label for="characters">Tên nhân vật (phân cách dấu phẩy)</label><input id="characters">
+<label for="episodeCount">Số tập (1–24)</label><input id="episodeCount" type="number" min="1" max="24">
+<label for="durationSeconds">Giây / tập (20–120)</label><input id="durationSeconds" type="number" min="20" max="120">
+<label for="language">Ngôn ngữ thoại, mã BCP 47</label><input id="language" placeholder="en">
+<label for="subtitles">Ngôn ngữ phụ đề (none nếu không có)</label><input id="subtitles" placeholder="vi">
+<button id="recipe" class="primary" disabled>Tạo bản kế hoạch</button><pre class="spec-review" id="recipeResult"></pre></section>
+</main></body></html>

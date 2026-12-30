@@ -13,7 +13,8 @@ import {approveBible,approveSeriesPlan,checkpoint,bibleSnapshot} from './series/
 import {factoryOperation,approveFactory} from './factory/intake.js';
 import {queueStill} from './planning/still-job.js';
 import {mime} from './security.js';
-import {setDialogueTrack} from './dialogue/track.js';
+import {setDialogueTrack, exportTimedDialogueSrt, verifyTimedDialogueTrack} from './dialogue/track.js';
+import {exportArchive,previewArchive,importArchive,recipePlan} from './archive/studio.js';
 // Explicit local owner operations use the same domain validation as MCP, with
 // no JSON-RPC connection, AI credential or remote provider.
 const localStudioTools=new Set(['create_episode','save_character_profile','save_memory','inspect_video','save_quality_review','assemble_video','export_production_package','get_worker_health','create_revision_package']);
@@ -24,6 +25,7 @@ export function createOwnerApi({view,tx,dir,json,body,callTool}){
   if(req.method==='GET'&&path==='/api/v3/drama-templates'){json(res,200,{templates:dramaCatalog()});return true;}
   if(req.method==='GET'&&(path==='/api/v3/animation-pack'||path.startsWith('/api/v3/animation-pack/'))){const id=path==='/api/v3/animation-pack'?undefined:path.slice('/api/v3/animation-pack/'.length);json(res,200,await verifyAnimationVersion(id));return true;}
   if(req.method==='GET'&&(path==='/api/v3/art-pack'||path.startsWith('/api/v3/art-pack/'))){const id=path==='/api/v3/art-pack'?undefined:path.slice('/api/v3/art-pack/'.length);json(res,200,await verifyArtVersion(id));return true;}
+  if(req.method==='GET'&&path==='/api/v3/owner/archive'){json(res,200,exportArchive(view()));return true;}
   if(req.method==='GET'&&path==='/api/v3/state'){json(res,200,view());return true;}
   if(req.method==='GET'&&path==='/api/v3/pipelines'){json(res,200,{pipelines:catalog});return true;}
   const deliveryPath=path.match(/^\/api\/v3\/delivery\/([\w-]+)$/);
@@ -31,6 +33,16 @@ export function createOwnerApi({view,tx,dir,json,body,callTool}){
   const op=path.match(/^\/api\/v3\/owner\/(\w+)$/);
   if(req.method==='POST'&&op){
    if(mime(req)!=='application/json'){json(res,415,{error:'JSON required'});return true;}
+   if(op[1]==='archive_preview'){json(res,200,previewArchive(await body(req)));return true;}
+   if(op[1]==='archive_import'){const a=await body(req);json(res,200,await tx(s=>importArchive(s,a)));return true;}
+   if(op[1]==='recipe_plan'){json(res,200,recipePlan(await body(req)));return true;}
+   if(op[1]==='export_timed_dialogue_srt'){
+    const a=await body(req),s=view(),report=exportTimedDialogueSrt(s,a),track=c.find(s.episodes,a.episodeId).dialogueTrack;
+    const asset=c.find(s.assets,track.assetId);c.requireThat(asset.sha256===track.sha256&&asset.bytes===track.bytes,'Dialogue receipt changed');
+    await verifyAsset(dir,asset);
+    const current=exportTimedDialogueSrt(view(),a);c.requireThat(current.wavSha256===report.wavSha256&&current.manifestSha256===report.manifestSha256,'Dialogue changed during export');
+    json(res,200,current);return true;
+   }
    if(localStudioTools.has(op[1])){json(res,200,await callTool(op[1],await body(req),'owner',req.headers['x-request-id'],'owner-local'));return true;}
    if(['preview_spec','approve_spec','reseal_spec'].includes(op[1])){
     const a=await body(req),snapshot=structuredClone(view()),e=c.find(snapshot.episodes,a.episodeId);
@@ -82,7 +94,7 @@ export function createOwnerApi({view,tx,dir,json,body,callTool}){
      const asset=c.find(s.assets,j.result.assetId);
      c.requireThat(asset.episodeId===a.episodeId&&asset.sha256===j.result.sha256,'Assembly receipt mismatch');
      requireSources(s,c.find(s.episodes,a.episodeId));
-     if(j.dialogueTrack){const track=c.find(s.assets,j.dialogueTrack.assetId);c.requireThat(track.sha256===j.dialogueTrack.sha256&&track.bytes===j.dialogueTrack.bytes,'Dialogue receipt changed');await verifyAsset(dir,track);}
+     if(j.dialogueTrack){verifyTimedDialogueTrack(c.find(s.episodes,a.episodeId),j.dialogueTrack);const track=c.find(s.assets,j.dialogueTrack.assetId);c.requireThat(track.sha256===j.dialogueTrack.sha256&&track.bytes===j.dialogueTrack.bytes,'Dialogue receipt changed');await verifyAsset(dir,track);}
      await verifyAsset(dir,asset);
     }
     json(res,200,await tx(s=>{if(op[1]==='approve_shot'){const e=c.find(s.episodes,a.episodeId);requireSource(s,e,c.find(e.shots,a.shotId));}if(op[1]==='approve_final')requireSources(s,c.find(s.episodes,a.episodeId));return owners[op[1]](s,a);}));return true;
