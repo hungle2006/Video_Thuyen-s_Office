@@ -196,3 +196,46 @@ claimed; use authorized external production or owner-supplied voices.
 
 See [integrated local studio runbook](docs/integrated-local-studio-v42.md)
 for security boundaries, exact merge scope and open acceptance gates.
+
+## Kho lưu trữ và công thức sản xuất (local owner)
+
+Vào Factory → **Kho lưu trữ & Công thức sản xuất** (`/archive`) với owner token cục bộ.
+Danh mục lưu metadata tại cùng thư mục dữ liệu riêng tư đang dùng, không tải nội dung từ
+mã tham chiếu ngoài, không đồng bộ cloud, không bổ sung quyền MCP. Chỉ nhập manifest
+của chính bạn; không commit dữ liệu hoặc tệp xuất ra repo.
+
+Schema JSON minh họa hoàn toàn giả lập:
+```json
+{"schemaVersion":1,"productions":[{"id":"demo-v1","title":"Synthetic series","kind":"microdrama","status":"complete","episodeCount":2,"language":"en","subtitles":"vi","artifacts":[{"name":"fictional-source.zip","kind":"source","ref":"opaque_demo_reference"}]}]}
+```
+Các loại production: microdrama, animation, other. Trạng thái complete hoặc in_progress.
+Mỗi artifact có name và kind (source, video, screenplay, storyboard, checkpoint,
+render_input, manifest, subtitle, audio, other), cùng tùy chọn ref (mã opaque, không
+URL/đường dẫn), sha256 và bytes. Production có note tùy chọn. Thông tin SHA chỉ
+do chủ sở hữu khai báo, chưa phải bằng chứng đã kiểm tra nội dung.
+Owner API: GET /api/v3/owner/archive; POST archive_preview với {manifest}, sau đó
+POST archive_import với {manifest,expectedSha256,confirmed:true}. Import trùng
+khớp không tạo bản sao; muốn sửa nội dung dùng ID phiên bản mới. Hạn mức 55 KB
+toàn danh mục, 100 production và 50 artifact/production; export có thể nhập lại.
+
+POST /api/v3/owner/recipe_plan với {brief} tạo khung tập phim 3D hoặc câu hỏi
+Clarify, không sinh nội dung bằng model. Chọn loại fruit/animal/object/robot,
+khán giả all_ages/mature, độ dài và ngôn ngữ thoại/phụ đề; mẫu có hook, conflict,
+payoff, cliffhanger, action, cảm xúc, camera, continuity và checklist QA/sự kiện
+CI. Không tự tải model, không chạy render, không tự xuất bản. Những dịch vụ
+miễn phí chỉ là phương án cần xác minh, ngân sách bằng 0 và không nâng cấp tự động.
+Duyệt series, spec, shot, final và các gate cloud hiện tại không thay đổi.
+
+### Chuyển giao cho AI khác
+
+Dùng [serial-film-production](skills/serial-film-production/SKILL.md) cùng
+manifest/nguồn chỉnh sửa riêng tư do chủ sở hữu cấp. Skill dùng cho mọi AI hỗ
+trợ: khôi phục context và phiên bản, làm rõ yêu cầu sửa từng cảnh, lập kế hoạch
+điện ảnh, kiểm tra video/âm thanh thực tế, checkpoint, chi phí $0 và sự kiện
+hoàn thành. Kết nối lại theo [hướng dẫn local](docs/integrated-local-studio-v42.md)
+và [runbook](docs/cloud-staging-runbook.md); không truyền token trong gói bàn giao.
+Không tự động nhập quyền MCP, chạy job, bật billing hay xác nhận sự kiện từ
+một AI khác. Manifest không thay thế file nguồn hoặc bằng chứng kiểm tra thực tế.
+
+### Google Flow (manual provider route)
+See [Google Flow handoff](docs/google-flow-handoff.md) for owner-approved shot prompts, reference images, free-credit checks, downloaded clip import and quality review. No Flow API connection, paid Gemini API, or automatic submission is enabled.

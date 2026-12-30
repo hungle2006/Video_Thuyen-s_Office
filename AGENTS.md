@@ -14,3 +14,7 @@
   by default. Fail closed when configuration is missing.
 - Do not deploy the legacy local server to the Internet. Cloud staging is a
   separate read-only pilot until live acceptance is recorded.
+- For serial-film revisions or handing work from one AI client to another,
+  use [serial-film-production](skills/serial-film-production/SKILL.md).
+  Keep real scripts, archive manifests, asset references and credentials in
+  owner-private storage; generic handoff procedures belong in this repository.
