@@ -36,7 +36,7 @@ function render(focus=false){
  $('navigation').innerHTML=navMarkup(route);
  $('mobile-navigation').innerHTML=navMarkup(route);
  $('crumb').textContent=TITLES[route];
- $('mode-label').textContent=local?'Local workspace':'Studio V5.1 · Bản thử nghiệm';
+ $('mode-label').textContent=local?'Local workspace':'Studio V5.2 · Bản thử nghiệm';
  $('mode-detail').textContent=!persistentStorage?'Chỉ lưu phiên này · Trình duyệt chặn lưu trữ':local?'Backend tách biệt bản nháp':'Lưu trên trình duyệt này';
  $('content').innerHTML=renderView({route,state,p,s,clip:s&&clips.get(clipKey(p,s)),local,backend});
  if(focus){window.scrollTo({top:0,behavior:'instant'});$('main').focus({preventScroll:true});}
