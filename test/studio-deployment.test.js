@@ -62,3 +62,11 @@ test('Studio interface color tokens are strictly grayscale', async () => {
     assert.equal(hex.slice(3,5), hex.slice(5,7), hex);
   }
 });
+
+
+test('Monochrome UI does not desaturate production media', async () => {
+  const css = await readFile(join(root, 'public/studio.css'), 'utf8');
+  assert.doesNotMatch(css, /\bgrayscale\s*\(/i, 'Do not apply grayscale to source media');
+  assert.doesNotMatch(css, /\bsaturate\s*\(/i, 'Do not alter production media saturation');
+  assert.doesNotMatch(css, /\b(?:hue-rotate|sepia|invert)\s*\(/i, 'Do not recolor source media');
+});

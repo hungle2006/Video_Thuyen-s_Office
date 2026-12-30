@@ -3,6 +3,9 @@ The original visual direction remains monochrome and task-driven, with a
 neutral rail, white work surfaces, real original artwork as references, one
 primary action per task and explicit human confirmations. The static browser
 workspace and private V4.2 owner console are intentionally separate.
+The monochrome palette applies to controls and layout only. Original artwork,
+project thumbnails, video previews, and uploaded clips retain their source
+colors for accurate visual review. No grading or recoloring is applied.
 
 ## Build and run
 - Local backend: `npm run start:local`, open `http://127.0.0.1:3000/studio`.
@@ -44,6 +47,6 @@ animations hide navigation or depend on animation-end for correctness.
 - studio.css: semantic tokens, responsive shell, state and motion.
 - test/studio-browser-model.test.js: model persistence, approvals and output escaping.
 - test/studio-deployment.test.js: regression check for Git-linked publishing,
-  build isolation, assets and neutral theme.
+  build isolation, unmodified media colors and neutral theme.
 The preview is not a remote MCP client. Google Flow is a manual handoff;
 Google Cloud Workflows remains unconfigured.
