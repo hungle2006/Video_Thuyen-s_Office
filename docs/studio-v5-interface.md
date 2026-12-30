@@ -10,7 +10,10 @@ workspace and private V4.2 owner console are intentionally separate.
   Existing modules are reachable via the local-only "Dữ liệu sản xuất thật"
   panel. Owner API validations and actual media approvals remain unchanged.
 - Static Vercel build: `node scripts/build-studio-preview.mjs`. Deploy **only**
-  the contents of `dist-studio/` as an unlinked static project; no local API,
+  the allowlisted contents of `dist-studio/`. The root `vercel.json` also
+  configures Git-linked Vercel deployments to run the same build and select
+  that output directory rather than the legacy `public/index.html`. Keep the
+  Vercel project build/output settings aligned with this file. No local API,
   token, private data, credentials, worker or paid model provider is deployed.
   The browser stores independent draft plans and manual review decisions in
   localStorage. It can export JSON/SRT drafts and open a clip temporarily from
@@ -40,5 +43,7 @@ animations hide navigation or depend on animation-end for correctness.
 - studio.js: browser storage, actions, native dialogs, route and local adapter.
 - studio.css: semantic tokens, responsive shell, state and motion.
 - test/studio-browser-model.test.js: model persistence, approvals and output escaping.
+- test/studio-deployment.test.js: regression check for Git-linked publishing,
+  build isolation, assets and neutral theme.
 The preview is not a remote MCP client. Google Flow is a manual handoff;
 Google Cloud Workflows remains unconfigured.
