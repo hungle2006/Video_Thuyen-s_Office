@@ -3,7 +3,17 @@ import {esc,button,navMarkup,renderView,projectDialog,characterDialog,confirmDia
 
 const $=id=>document.getElementById(id);
 const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&location.pathname==='/studio';
-let state=loadState(localStorage), route='overview', sceneId='', dirty=false, toastTimer, token='', requestGeneration=0;
+// A denied storage getter must not stop the public studio from opening.
+let storage, persistentStorage = true;
+try {
+ storage=window.localStorage;
+ storage.getItem(STORAGE_KEY);
+} catch {
+ persistentStorage=false;
+ const memory=new Map();
+ storage={getItem:key=>memory.get(key)??null,setItem:(key,value)=>memory.set(key,value)};
+}
+let state=loadState(storage), route='overview', sceneId='', dirty=false, toastTimer, token='', requestGeneration=0;
 const backend={data:null,status:'Chưa xác thực.'};
 const clips=new Map();
 let modalOpener=null;
@@ -11,12 +21,12 @@ const current=()=>selected(state);
 const scene=()=>current().scenes.find(x=>x.id===sceneId)??current().scenes[0];
 const clipKey=(p,s)=>p.id+'::'+s.id;
 const showToast=message=>{clearTimeout(toastTimer);$('toast').textContent=message;$('toast').classList.add('show');toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3800);};
-function save(next){saveState(localStorage,next);state=next;}
+function save(next){saveState(storage,next);state=next;}
 function mutate(fn,message){const next=structuredClone(state);fn(selected(next),next);save(next);if(message)showToast(message);}
 function error(message,form){const out=form?.querySelector('[data-error]');if(out)out.textContent=message;else showToast(message);}
 function mayLeave(){return !dirty||confirm('Bạn có thay đổi chưa lưu. Rời trang và bỏ các thay đổi này?');}
 function go(id){
- if(!TITLES[id])return;
+ if(!Object.hasOwn(TITLES,id))return;
  if(location.hash==='#'+id){if(mayLeave()){dirty=false;render(true);}return;}
  location.hash=id;
 }
@@ -26,15 +36,15 @@ function render(focus=false){
  $('navigation').innerHTML=navMarkup(route);
  $('mobile-navigation').innerHTML=navMarkup(route);
  $('crumb').textContent=TITLES[route];
- $('mode-label').textContent=local?'Local workspace':'Bản thử nghiệm';
- $('mode-detail').textContent=local?'Backend tách biệt bản nháp':'Lưu trên trình duyệt này';
+ $('mode-label').textContent=local?'Local workspace':'Studio V5.1 · Bản thử nghiệm';
+ $('mode-detail').textContent=!persistentStorage?'Chỉ lưu phiên này · Trình duyệt chặn lưu trữ':local?'Backend tách biệt bản nháp':'Lưu trên trình duyệt này';
  $('content').innerHTML=renderView({route,state,p,s,clip:s&&clips.get(clipKey(p,s)),local,backend});
  if(focus){window.scrollTo({top:0,behavior:'instant'});$('main').focus({preventScroll:true});}
 }
 function readRoute(){
  let id=location.hash.slice(1)||'overview';
- if(id==='main'){ $('main').focus();return;}
- if(!TITLES[id])id='overview';
+ if(id==='main'){ if(!$('navigation').children.length)render(); $('main').focus();return;}
+ if(!Object.hasOwn(TITLES,id))id='overview';
  if(id!==route&&!mayLeave()){history.replaceState(null,'','#'+route);return;}
  dirty=false;route=id;closeMenu();render(true);
 }
