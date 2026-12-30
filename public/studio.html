@@ -1,10 +1,31 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thuyen’s Office | Film Studio</title><link rel="stylesheet" href="/studio.css"><script type="module" src="/studio.js"></script></head>
-<body><aside><a class="brand" href="/studio">THUYEN<span>’S OFFICE</span><small>FILM PRODUCTION / V5</small></a><nav aria-label="Phòng ban"><a href="#overview">01 · Tổng hành dinh</a><a href="/">02 · Nghiên cứu xu hướng</a><a href="/factory">03 · Creative Studio</a><a href="/v3">04 · Kịch bản &amp; sản xuất</a><a href="/characters">05 · Character Studio</a><a href="/series">06 · Universe Studio</a><a href="/art">07 · Art &amp; Storyboard</a><a href="/animation">08 · Animation Studio</a><a href="/v3">09 · Kiểm định &amp; hậu kỳ</a><a href="#connections">10 · Kết nối</a></nav><footer>LOCAL WORKSPACE · PRIVATE</footer></aside>
-<main><header><div><p class="eyebrow">PRODUCTION CONTROL / 01</p><h1>Trung tâm điều hành</h1></div><a class="primary" href="/v3">+ Tạo tập phim</a></header>
-<section class="hero" id="overview"><div><p class="eyebrow">THUYEN'S ORIGINALS</p><h2>Từ ý tưởng<br>đến thước phim.</h2><p>Quản lý tiền kỳ, sản xuất, kiểm định và hậu kỳ trong một không gian.</p><a class="primary" href="/factory">Mở Creative Studio →</a></div><img src="/art-assets/v2/miko-luna-hero.jpg" alt="Mẫu thiết kế robot Miko và Luna"></section>
-<section class="panel"><h2>Phiên làm việc</h2><form id="login"><label for="token">Owner token (chỉ trong bộ nhớ trang)</label><div class="row"><input id="token" type="password" autocomplete="off" required><button>Kết nối</button><button type="button" id="refresh" disabled>Làm mới</button><button type="button" id="logout" disabled>Ngắt phiên</button></div></form><p id="notice" role="status">Chưa xác thực. Không hiển thị dữ liệu riêng tư.</p></section>
-<section class="metrics" aria-label="Số liệu thực tế"><article><small>DỰ ÁN</small><strong id="projects">—</strong></article><article><small>TẬP PHIM</small><strong id="episodes">—</strong></article><article><small>CẢNH ĐÃ DUYỆT</small><strong id="approved">—</strong></article><article><small>JOB ĐANG CHỜ / CHẠY</small><strong id="jobs">—</strong></article></section>
-<section class="panel"><h2>Tiến độ tập phim</h2><div id="list">Kết nối để xem tiến độ.</div></section>
-<section class="panel" id="connections"><p class="eyebrow">INTEGRATION CENTER</p><h2>Agent &amp; Google</h2><div class="connections"><article><h3>ChatGPT / Gemini / Claude</h3><p>MCP chưa kết nối. Không gửi owner token cho agent.</p><a href="/v3">Bàn giao qua Owner Studio</a></article><article><h3>Google Flow</h3><p>Bàn giao thủ công: tải gói đã duyệt, nhập vào Flow, tải MP4 về xưởng. Chưa có API được xác minh.</p><a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer">Mở Google Flow ↗</a></article><article><h3>Google Cloud Workflows</h3><p>Chưa cấu hình. Khác với Google Flow; cần xác thực máy chủ và kiểm thử riêng.</p></article></div></section>
-<section class="panel"><h2>Animation preview</h2><p>Mẫu render nội bộ, không phải phim đã duyệt.</p><video controls preload="none" poster="/art-assets/v2/miko-luna-hero.jpg" src="/animation-assets/cinematic/energy-cell-preview.mp4"></video></section></main></body></html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7f5">
+<title>Thuyen’s Office — Studio</title>
+<link rel="stylesheet" href="/studio.css">
+<script type="module" src="/studio.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Đến nội dung</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">T</span><span>Thuyen’s Office<small>Video production studio</small></span></a>
+    <nav id="navigation" aria-label="Không gian làm việc"></nav>
+    <div class="sidebar-bottom"><div class="mode-dot"><span></span><span id="mode-label">Bản thử nghiệm</span></div><p id="mode-detail">Lưu trên trình duyệt này</p><a href="#connections">Thiết lập kết nối <span aria-hidden="true">↗</span></a></div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <header class="topbar">
+      <div class="top-left"><button id="menu" class="button menu-button" aria-expanded="false" aria-controls="sidebar">Menu</button><span class="crumb">Studio <span aria-hidden="true">/</span> <strong id="crumb">Tổng quan</strong></span></div>
+      <div class="top-actions"><button id="search" class="button search-button"><span class="search-symbol" aria-hidden="true"></span> Tìm kiếm <kbd>⌘ K</kbd></button><button class="button primary" data-action="new-project">+ Dự án mới</button></div>
+    </header>
+    <div class="content" id="content"><h1>Thuyen’s Office</h1><p>Đang mở không gian làm việc…</p><noscript>Hãy bật JavaScript để sử dụng studio.</noscript></div>
+  </main>
+</div>
+<dialog id="modal" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
+<dialog id="mobile-menu" aria-label="Menu điều hướng"><div class="dialog-header"><strong>Thuyen’s Office</strong><button class="button" data-action="close-menu">Đóng</button></div><nav id="mobile-navigation" aria-label="Không gian làm việc"></nav></dialog>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
