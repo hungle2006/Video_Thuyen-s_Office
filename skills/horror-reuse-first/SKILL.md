@@ -16,4 +16,6 @@ Use alongside [film-production-recipes](../film-production-recipes/SKILL.md) for
 
 Run `node scripts/reuse-first.mjs PRIVATE_PLAN.json` from the Office repository root for a read-only advisory manifest. Keep inputs/output in private storage.
 
+For owner-internal Raea editing, use the optional [Raea route](references/workflow.md#raea-separate-internal-renderer): read its installed version-specific skill and preflight the runtime before selecting it. Keep FFmpeg fallback; no automatic hooks, MCP exposure, cloud key or external model calls.
+
 See [OSS comparison and workflow](references/workflow.md) for provider tradeoffs, continuity checks and sample evidence. Do not describe a draft or technical pass as a verified artistic outcome or guaranteed viral result. Keep real production material private and any source code copied from other projects subject to its license.
