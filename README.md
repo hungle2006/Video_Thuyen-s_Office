@@ -34,6 +34,16 @@ Dữ liệu lưu ở `data/state.json` (không commit). Có thể cấu hình PO
 
 Xem [thiết kế kiến trúc](docs/architecture.md) để xây dựng các phần tiếp theo.
 
+## Bộ công thức sản xuất phim tái sử dụng
+
+Bắt đầu tại [skill dựng phim nhiều tập](skills/film-production-recipes/SKILL.md)
+và [hướng dẫn công thức sản xuất](docs/production-recipes.md): cốt truyện,
+chuyển động 2D/3D, diễn xuất, phối hợp Flow/Modal, kiểm tra khẩu hình và lồng
+tiếng, phụ đề, đóng gói và phục hồi kết quả. Mã kiểm tra độc lập không tự gọi
+provider, tiêu tiền, công nhận chất lượng nghệ thuật hoặc xuất bản. Kịch bản,
+âm thanh, clip, thông tin tài khoản và dữ liệu render thật vẫn lưu riêng.
+
+
 ## V3 — MCP + image-first production exchange
 
 See [V3 architecture and deployment gaps](docs/v3-architecture.md). The existing dashboard remains; open http://127.0.0.1:3000/v3 for the owner console.
