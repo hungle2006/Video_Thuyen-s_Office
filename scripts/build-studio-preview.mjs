@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, 'dist-studio');
 const assets = [
-  'studio.css', 'studio.js', 'studio-model.js', 'studio-views.js',
+  'studio.css', 'studio.js', 'studio-model.js', 'studio-views.js', 'studio-tasks.js',
   'art-assets/v2/miko-luna-hero.jpg',
   'character-assets/character-families-hero.jpg',
   'animation-assets/cinematic/energy-cell-preview.mp4'

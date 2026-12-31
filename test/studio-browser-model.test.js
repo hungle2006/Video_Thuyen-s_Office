@@ -24,7 +24,7 @@ test('untrusted project content is HTML escaped, public UI has no token field',(
  const args={state,p,s:p.scenes[0],local:false,backend:{}};
  assert.ok(renderView({...args,route:'overview'}).includes(esc(p.title)));
  assert.ok(!renderView({...args,route:'connections'}).includes('name="token"'));
- assert.ok(renderView({...args,route:'connections',local:true}).includes('name="token"'));
+ assert.ok(renderView({...args,route:'connections',task:'owner',local:true}).includes('name="token"'));
 });
 
 
@@ -46,13 +46,13 @@ test('all 13 concise navigation labels match their page headings and retain thei
 
 test('shortened copy preserves draft, manual and destructive action boundaries',()=>{
  const state=initialState(),p=selected(state);
- const v=route=>renderView({route,state,p,s:p.scenes[0],local:false,backend:{}});
+ const v=(route,task)=>renderView({route,task,state,p,s:p.scenes[0],local:false,backend:{}});
  assert.match(v('handoff'),/Gói nháp, chưa khóa yêu cầu. Gửi Flow thủ công/);
  assert.match(v('review'),/Mở clip \(không tải lên\)/);
  assert.match(v('review'),/Người dùng chấm, chưa có AI kiểm định/);
- assert.match(v('delivery'),/Chưa tự đăng TikTok/);
+ assert.match(v('delivery','export'),/Chưa tự đăng TikTok/);
  assert.match(v('connections'),/MCP chưa kết nối/);
- assert.match(v('settings'),/Xóa mọi bản nháp/);
+ assert.match(v('settings','reset'),/Xóa mọi bản nháp/);
  assert.match(confirmDialog('Xóa cảnh?','Xóa cảnh và kết quả kiểm định nháp.','confirm-delete-scene','','Xóa cảnh'),/>Xóa cảnh<\/button>/);
 });
 

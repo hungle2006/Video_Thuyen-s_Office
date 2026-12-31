@@ -198,3 +198,54 @@ kbd{font-family:inherit;font-size:11px;line-height:1.6}
 .actions{flex-wrap:wrap}
 :where(button,a,input,textarea,select){scroll-margin-top:82px}
 @media(max-width:760px){.search-button{padding-inline:10px}.top-actions .primary{padding-inline:12px}.hero-visual{aspect-ratio:16/10}.project-progress{min-width:78px}}
+
+/* Studio workspaces: one action surface per task, with shareable task links. */
+.task-tabs{display:flex;gap:4px;max-width:100%;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid var(--line);padding:0 2px 1px;align-items:stretch}
+.task-tabs a{position:relative;flex:none;display:flex;align-items:center;gap:6px;padding:12px 16px;color:var(--muted);font-weight:550;border-bottom:2px solid transparent;min-height:46px;white-space:nowrap}
+.task-tabs a[aria-current=page]{color:var(--ink);font-weight:650;border-bottom-color:var(--ink)}
+.task-tabs a:focus-visible{outline-offset:-4px}
+.task-content{display:grid;gap:16px;min-width:0}
+.task-content>.surface.pad.stack>.button{justify-self:start}
+.task-content>.asset-card{max-width:760px}
+.task-content .asset-card video{border-radius:0}
+.task-content pre{overflow:auto;max-width:100%;margin:0;padding:12px;background:var(--soft);border-radius:6px}
+.task-content .surface.pad.stack>ol{margin:0;padding-left:23px}
+.task-content .surface.pad.stack>ol li+li{margin-top:10px}
+.task-content .form-footer .button{min-width:92px}
+
+/* An original work deck, inspired by horizontal media browsing. */
+.office-intro{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(280px,.92fr);align-items:center;gap:36px;padding:18px 0 24px}
+.intro-copy{display:grid;gap:18px;justify-items:start}
+.intro-copy h2{font-size:clamp(42px,5.6vw,88px);font-weight:710;letter-spacing:-.065em;line-height:.99}
+.intro-copy p{color:var(--muted);font-size:16px;max-width:35ch}
+.intro-copy .button{border-radius:999px;padding-inline:18px;min-height:45px}
+.current-project{overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);box-shadow:0 8px 26px #00000009}
+.project-cover{display:block;width:100%;height:clamp(160px,18vw,238px);object-fit:cover;object-position:center 43%}
+.current-project-info{padding:18px 20px;display:grid;gap:9px}
+.current-project-info .row{justify-content:space-between;flex-wrap:wrap;font-size:12px}
+.current-project-info h3{font-size:22px;letter-spacing:-.03em;overflow-wrap:anywhere}
+.current-project-info .button{justify-self:start;margin-top:3px}
+.project-completion{display:grid;gap:1px;font-size:12px}
+.deck-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 10px}
+.deck-head h2{font-size:22px}
+.rail-button{border-radius:50%;width:40px;height:40px;min-height:40px;padding:0;font-size:19px}
+.task-rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(188px,calc((100% - 42px)/4));gap:14px;overflow-x:auto;padding:3px 3px 13px;scroll-snap-type:x mandatory;scroll-padding-inline:3px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.task-card{scroll-snap-align:start;min-width:0;min-height:228px;display:grid;grid-template-rows:auto 1fr auto;gap:11px;padding:14px;border:1px solid var(--line);border-radius:13px;background:#f7f7f7;transition:background var(--fast) ease,border-color var(--fast) ease,transform var(--fast) var(--ease-out)}
+.task-card.is-current{background:#171717;color:#ffffff;border-color:#171717}
+.task-card-top{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.task-number{font-size:12px;font-weight:650;letter-spacing:.04em}
+.task-status{font-size:11px;color:#626262;text-align:right}
+.task-card.is-current .task-status,.task-card.is-current p{color:#d6d6d6}
+.task-card-symbol{display:grid;place-items:center;min-height:88px}
+.task-card-symbol .nav-icon{transform:scale(2.6);opacity:.75}
+.task-card-art{display:block;width:100%;height:105px;object-fit:cover;border-radius:7px}
+.task-card-copy{position:relative;padding-right:20px}
+.task-card-copy h3{font-size:18px;font-weight:650;letter-spacing:-.025em}
+.task-card-copy p{margin-top:3px;font-size:12px;color:var(--muted)}
+.task-arrow{position:absolute;right:0;bottom:0;font-size:20px;line-height:1}
+.view>.metric-strip{margin:3px 0 6px}
+.crumb{overflow:hidden;text-overflow:ellipsis}
+@media(hover:hover) and (pointer:fine){.task-card:hover{border-color:var(--ink);background:#eeeeee;transform:translateY(-2px)}.task-card.is-current:hover{background:#383838}.task-tabs a:hover{color:var(--ink);background:#f7f7f7}}
+@media(max-width:1080px){.office-intro{gap:22px}.task-rail{grid-auto-columns:minmax(188px,calc((100% - 28px)/3))}}
+@media(max-width:760px){.office-intro{grid-template-columns:1fr;gap:20px;padding:6px 0 10px}.intro-copy{gap:13px}.intro-copy h2{font-size:clamp(44px,11vw,68px)}.project-cover{height:190px}.task-rail{grid-auto-columns:minmax(172px,calc((100% - 14px)/2))}.task-card{min-height:210px}.task-tabs a{padding:10px 12px;font-size:13px}.task-tabs{margin-top:-4px}.scope{flex-wrap:wrap}.scope select{flex:1 1 180px}}
+@media(prefers-reduced-motion:reduce){.task-card:hover{transform:none}}
