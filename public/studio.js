@@ -1,7 +1,7 @@
 import {STORAGE_KEY,STAGES,TITLES,REFS,ROLE_LIST,uid,freshProject,initialState,loadState,saveState,selected,nextStage,invalidate,completeStage,makePackage,scenePrompt} from './studio-model.js';
 import {esc,button,navMarkup,renderView,projectDialog,characterDialog,confirmDialog} from './studio-views.js';
 
-import {TASKS,defaultTask,validRoute,taskHash,parseRoute,taskLabel} from './studio-tasks.js';
+import {TASKS,defaultTask,validRoute,taskHash,resolveStudioLocation,taskLabel} from './studio-tasks.js';
 
 const $=id=>document.getElementById(id);
 const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname)&&location.pathname==='/studio';
@@ -15,7 +15,7 @@ try {
  const memory=new Map();
  storage={getItem:key=>memory.get(key)??null,setItem:(key,value)=>memory.set(key,value)};
 }
-let state=loadState(storage), route='overview', task='', sceneId='', dirty=false, toastTimer, token='', requestGeneration=0;
+let state=loadState(storage), route='overview', task='', activeHash='#start', hasRendered=false, sceneId='', dirty=false, toastTimer, token='', requestGeneration=0;
 const backend={data:null,status:'Chưa xác thực.'};
 const clips=new Map();
 let modalOpener=null;
@@ -33,25 +33,69 @@ function go(id,targetTask=defaultTask(id)){
  if(location.hash===hash){if(mayLeave()){dirty=false;render(true);}return;}
  location.hash=hash;
 }
+function scrollToWorkspace(atStart=false,smooth=false){
+ const target=atStart?$('start'):$('overview');
+ const focus=atStart?$('start'):$('main');
+ focus.focus({preventScroll:true});
+ target.scrollIntoView({block:'start',behavior:smooth&&!matchMedia('(prefers-reduced-motion: reduce)').matches?'smooth':'instant'});
+}
 function render(focus=false){
  const p=current(),s=scene();
  if(s)sceneId=s.id;
  $('navigation').innerHTML=navMarkup(route);
  $('mobile-navigation').innerHTML=navMarkup(route);
  $('crumb').textContent=TITLES[route]+(task?' / '+taskLabel(route,task):'');
- $('mode-label').textContent=local?'Studio local':'Studio V5.4';
+ $('mode-label').textContent=local?'Studio local':'Studio V5.5';
  $('mode-detail').textContent=!persistentStorage?'Chỉ lưu phiên này · bộ nhớ bị chặn':local?'Bản nháp tách riêng':'Bản nháp · lưu trên trình duyệt';
  $('content').innerHTML=renderView({route,task,state,p,s,clip:s&&clips.get(clipKey(p,s)),local,backend});
- if(focus){window.scrollTo({top:0,behavior:'instant'});$('main').focus({preventScroll:true});}
+ if(focus)scrollToWorkspace();
 }
-function readRoute(){
- if(location.hash==='#main'){if(!$('navigation').children.length)render();$('main').focus();return;}
- const target=parseRoute(location.hash);
- if(!mayLeave()){history.replaceState(null,'',taskHash(route,task));return;}
- dirty=false;route=target.route;task=target.task;
- const canonical=taskHash(route,task);
- if(location.hash!==canonical)history.replaceState(null,'',canonical);
- closeMenu();render(true);
+function readRoute({smooth=false}={}){
+ if(location.hash==='#main'&&hasRendered){
+  history.replaceState(null,'',activeHash);
+  scrollToWorkspace();
+  return;
+ }
+ const target=resolveStudioLocation(location.hash==='#main'?'#overview':location.hash);
+ if(!mayLeave()){
+  history.replaceState(null,'',activeHash);
+  scrollToWorkspace(activeHash==='#start');
+  return;
+ }
+ dirty=false;route=target.route;task=target.task;activeHash=target.hash;
+ if(location.hash!==activeHash)history.replaceState(null,'',activeHash);
+ // The overview sits directly below Start. Task pages are an independent workspace.
+ $('start').hidden=route!=='overview';
+ if($('start').hidden)$('start-video').pause();
+ closeMenu();render();
+ const canAnimate=hasRendered&&smooth;
+ hasRendered=true;
+ scrollToWorkspace(target.atStart,canAnimate);
+}
+// Use a real history entry and an explicit smooth scroll; reduced motion stays instant.
+document.addEventListener('click',event=>{
+ const entry=event.target.closest('a[data-enter-studio]');
+ if(!entry||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+ event.preventDefault();
+ if(location.hash!=='#overview')history.pushState(null,'','#overview');
+ readRoute({smooth:true});
+});
+// A single muted preview plays only when visible, with user-controlled playback.
+const startVideo=$('start-video');
+let previewStarted=false;
+if('IntersectionObserver' in window){
+ const previewObserver=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(entry.isIntersecting&&entry.intersectionRatio>=.5&&!previewStarted&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData){
+    previewStarted=true;
+    startVideo.muted=true;
+    startVideo.play().catch(()=>{});
+   }else if(!entry.isIntersecting||entry.intersectionRatio<.5){
+    startVideo.pause();
+   }
+  }
+ },{threshold:[0,.5]});
+ previewObserver.observe(startVideo);
 }
 function openDialog(markup){
  modalOpener=document.activeElement;
@@ -225,7 +269,8 @@ $('menu').addEventListener('click',()=>{$('mobile-menu').showModal();$('menu').s
 $('mobile-navigation').addEventListener('click',event=>{if(event.target.closest('a'))closeMenu();});
 $('search').addEventListener('click',openSearch);
 document.addEventListener('keydown',event=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();if(!$('modal').open)openSearch();else closeDialog();}});
-window.addEventListener('hashchange',readRoute);
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+window.addEventListener('hashchange',()=>readRoute());
 window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});
 window.addEventListener('pagehide',event=>{if(!event.persisted)cleanClips();});
 readRoute();

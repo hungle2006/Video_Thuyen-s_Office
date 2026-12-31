@@ -10,11 +10,43 @@
 </head>
 <body>
 <a class="skip" href="#main">Đến nội dung</a>
-<div class="shell">
+<section id="start" class="start-page" aria-labelledby="start-heading" tabindex="-1">
+  <header class="start-header">
+    <a class="start-brand" href="#start"><span class="brand-mark" aria-hidden="true">T</span><span>Thuyen’s Office</span></a>
+    <nav class="start-nav" aria-label="Trang mở đầu">
+      <a href="#projects">Dự án</a>
+      <a href="#assets/images">Thư viện</a>
+      <a class="button primary start-enter" href="#overview" data-enter-studio>Vào Studio <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <div class="start-body">
+    <div class="start-copy">
+      <h1 id="start-heading">Từ ý tưởng<br>đến video AI.</h1>
+      <p>Nghiên cứu, viết kịch bản và điều phối sản xuất tại một nơi.</p>
+      <a class="button primary start-cta" href="#overview" data-enter-studio>Bắt đầu <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="start-gallery" aria-label="Tác phẩm mẫu của xưởng">
+      <a class="start-card start-card-left" href="#assets/images">
+        <img src="/art-assets/v2/miko-luna-hero.jpg" alt="Miko và Luna trong xưởng hoạt hình 3D" width="900" height="1200" decoding="async">
+        <span class="start-card-label"><strong>Miko & Luna</strong><small>Thiết kế nhân vật</small></span>
+      </a>
+      <figure class="start-card start-card-video">
+        <video id="start-video" src="/animation-assets/cinematic/energy-cell-preview.mp4" controls muted loop playsinline preload="metadata" aria-label="Energy Cell — video mẫu 15 giây"></video>
+        <figcaption class="start-card-label"><strong>Energy Cell</strong><small>Video mẫu · 15s</small></figcaption>
+      </figure>
+      <a class="start-card start-card-right" href="#assets/images">
+        <img src="/character-assets/character-families-hero.jpg" alt="Bộ nhân vật hoạt hình nguyên bản" width="1000" height="780" decoding="async">
+        <span class="start-card-label"><strong>Bộ nhân vật</strong><small>Thư viện tạo hình</small></span>
+      </a>
+    </div>
+  </div>
+  <a class="start-down" href="#overview" data-enter-studio><span>Cuộn xuống Tổng quan</span><span aria-hidden="true">↓</span></a>
+</section>
+<div class="shell" id="overview">
   <aside class="sidebar" id="sidebar">
-    <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">T</span><span>Thuyen’s Office<small>Xưởng video AI</small></span></a>
+    <a class="brand" href="#start" aria-label="Thuyen’s Office — Trang mở đầu"><span class="brand-mark" aria-hidden="true">T</span><span>Thuyen’s Office<small>Xưởng video AI</small></span></a>
     <nav id="navigation" aria-label="Điều hướng Studio"></nav>
-    <div class="sidebar-bottom"><div class="mode-dot"><span></span><span id="mode-label">Studio V5.4</span></div><p id="mode-detail">Bản nháp · lưu trên trình duyệt</p><a href="#connections">Kết nối <span aria-hidden="true">↗</span></a></div>
+    <div class="sidebar-bottom"><div class="mode-dot"><span></span><span id="mode-label">Studio V5.5</span></div><p id="mode-detail">Bản nháp · lưu trên trình duyệt</p><a href="#connections">Kết nối <span aria-hidden="true">↗</span></a></div>
   </aside>
   <main id="main" tabindex="-1">
     <header class="topbar">

@@ -33,3 +33,10 @@ export function parseRoute(hash='') {
 export function taskLabel(route,task) {
   return TASKS[route]?.find(([id])=>id===task)?.[1] || '';
 }
+
+// The start screen is an entry/scroll destination, not a new production task.
+export function resolveStudioLocation(hash='') {
+  if (hash==='' || hash==='#start') return {route:'overview',task:'',hash:'#start',atStart:true};
+  const target=parseRoute(hash);
+  return {...target,hash:taskHash(target.route,target.task),atStart:false};
+}
