@@ -53,6 +53,10 @@ node scripts/production-recipes.mjs dialogue-edit
 Chỉ mục JSON của các công thức được kiểm tra bằng mã và không tự thực thi công việc.
 
 
+## Dựng thử trước khi dùng credit
+
+Dùng [horror-reuse-first](skills/horror-reuse-first/SKILL.md): dựng mẫu từ cảnh đã có, khóa lời dẫn và đối chiếu thiếu chuyển động, lập ngân sách từng cảnh trước khi gọi Flow/Modal. Bộ lập kế hoạch chỉ trả quyết định, không gọi model hoặc tiêu credit.
+
 ## V3 — MCP + image-first production exchange
 
 See [V3 architecture and deployment gaps](docs/v3-architecture.md). The existing dashboard remains; open http://127.0.0.1:3000/v3 for the owner console.
