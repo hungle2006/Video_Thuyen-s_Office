@@ -1,0 +1,235 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Reusable production guidance; not authorization or automatic enforcement.",
+  "recipes": [
+    {
+      "id": "serial-story",
+      "stage": "specify",
+      "objective": "Original, emotionally coherent episode with a concrete hook and next-episode handoff.",
+      "checks": [
+        {
+          "id": "continuity",
+          "action": "Recover previous owner-approved story checkpoint and lock unchanged facts.",
+          "evidence": "Private approved revision and previous ending state."
+        },
+        {
+          "id": "motivation",
+          "action": "Build causal hook, motive, conflict, escalating physical action/evidence, partial payoff, earned cliffhanger.",
+          "evidence": "Approved scene beats and continuity state."
+        },
+        {
+          "id": "locale",
+          "action": "Freeze cast design, character names, spoken language, subtitle locale and audience before production.",
+          "evidence": "Approved original series bible."
+        }
+      ],
+      "stopIf": [
+        "Missing prior approved revision",
+        "Unresolved material story or audience contradiction"
+      ]
+    },
+    {
+      "id": "acting-motion",
+      "stage": "storyboard",
+      "objective": "Full-motion 2D/3D performance, not static slideshow.",
+      "checks": [
+        {
+          "id": "reference",
+          "action": "Pin identity references, anatomy or fruit shape, clothing, lighting, props and voice per character.",
+          "evidence": "Reference hashes and character revision."
+        },
+        {
+          "id": "action",
+          "action": "Give each shot a physical objective; time a gesture, speaking expression, listener reaction and motivated camera.",
+          "evidence": "Shot plan with action, camera, expression, speaker, line and duration."
+        },
+        {
+          "id": "review",
+          "action": "Review actual frames and temporal body/face movement; retake or justify a reaction/prop cutaway.",
+          "evidence": "Timestamped sampled-frame and motion review."
+        }
+      ],
+      "stopIf": [
+        "Unapproved reference change",
+        "Clip lacks visible intended motion",
+        "Unresolved identity or continuity defect"
+      ]
+    },
+    {
+      "id": "horror-2d",
+      "stage": "storyboard",
+      "objective": "Story-motivated horror with full movement and meaningful earned scares.",
+      "checks": [
+        {
+          "id": "scare-hook",
+          "action": "Open with a quick in-story scare/reveal; establish visible cause, reaction and consequence.",
+          "evidence": "Actual opening shot and timing."
+        },
+        {
+          "id": "tension",
+          "action": "Build tension, clue and short stillness/breath, then reveal and reaction; move full bodies and mouths.",
+          "evidence": "Shot sequence showing causal mystery and emotional movement."
+        },
+        {
+          "id": "sound",
+          "action": "Use original nonmusical foley and voice, keep playback levels reasonable; no flashing or arbitrary startling loudness.",
+          "evidence": "Rights and measured final audio levels; artistic review."
+        }
+      ],
+      "stopIf": [
+        "Scare disconnected from story",
+        "Clipped dialogue or excessively loud effect",
+        "Static images presented as animated characters"
+      ]
+    },
+    {
+      "id": "hybrid-render",
+      "stage": "produce",
+      "objective": "Produce approved exact shots using authorized resources without extra charges or duplicate GPU work.",
+      "checks": [
+        {
+          "id": "seal",
+          "action": "Bind approved shot input SHA-256, episode/shot/revision, references, exact dialogue and provider plan.",
+          "evidence": "Sealed private input receipt and deterministic render key."
+        },
+        {
+          "id": "budget",
+          "action": "Verify live credits/cost and no additional charge; inspect ledger then register once before actual submission.",
+          "evidence": "Private provider observation and registration."
+        },
+        {
+          "id": "retrieve",
+          "action": "Use existing good motion; retrieve completed jobs without new generation. Owner-authorized Flow UI is a manual handoff, not an API.",
+          "evidence": "Actual downloaded or private returned clips."
+        }
+      ],
+      "stopIf": [
+        "Insufficient included credits",
+        "Unknown or positive incremental charge",
+        "Queued/running/uncertain prior submission",
+        "Unapproved provider"
+      ]
+    },
+    {
+      "id": "durable-recovery",
+      "stage": "produce",
+      "objective": "Keep exact source clips retrievable after cloud job expiry.",
+      "checks": [
+        {
+          "id": "verify",
+          "action": "Verify authenticated terminal job, actual input/output receipts, hash, bytes and full decode.",
+          "evidence": "Independent private technical receipt."
+        },
+        {
+          "id": "persist",
+          "action": "Save originals in owner-authorized private durable storage before temporary results expire.",
+          "evidence": "Private artifact registration."
+        },
+        {
+          "id": "readback",
+          "action": "Independently read back durable copy and compare exact hash/bytes; retain previous revision.",
+          "evidence": "Matching private-copy receipt."
+        }
+      ],
+      "stopIf": [
+        "Missing actual bytes or source identity",
+        "Decode/hash mismatch",
+        "No durable verified private copy"
+      ]
+    },
+    {
+      "id": "dialogue-edit",
+      "stage": "edit",
+      "objective": "Natural, uninterrupted dialogue, consistent expression and correctly timed language-specific subtitles.",
+      "checks": [
+        {
+          "id": "wav",
+          "action": "Pin complete source WAV; time edit to its true speech span, retain deliberate silence and avoid word truncation.",
+          "evidence": "Exact WAV digest and timeline."
+        },
+        {
+          "id": "waveform",
+          "action": "For every replacement line compare source PCM to retrieved clip and final mux at planned start, using full-line lag search.",
+          "evidence": "Observed coefficient, lag, sample count and matched/unmatched status; no phoneme claim."
+        },
+        {
+          "id": "semantic",
+          "action": "Listen to whole clip; independently diagnose ASR, sample mouth frames and review emotional delivery. Fix actual defects, not uncertain ASR alone.",
+          "evidence": "Actual recognizer output and timestamped perceptual review."
+        },
+        {
+          "id": "captions",
+          "action": "Align selected-language SRT; preserve platform provenance. Reframe only genuine hallucinated text and keep important gesture/face.",
+          "evidence": "Subtitle cue review and recorded non-destructive crop reason/geometry."
+        }
+      ],
+      "stopIf": [
+        "Missing source WAV or cut words",
+        "Unresolved waveform mismatch",
+        "Inaudible lines or unusable captions",
+        "Unresolved material visual mismatch"
+      ]
+    },
+    {
+      "id": "master-delivery",
+      "stage": "review",
+      "objective": "Technically verified 9:16 master plus private editable handoff; no automatic publication.",
+      "checks": [
+        {
+          "id": "assembly",
+          "action": "Assemble approved current sources with exact story frame count and optional cover after story.",
+          "evidence": "Actual timeline, SRT, original references and source digests."
+        },
+        {
+          "id": "technical",
+          "action": "Full-decode actual output, measure fps, frame count, portrait aspect, audio duration and peak below 0 dBFS.",
+          "evidence": "Qualified independent master evidence."
+        },
+        {
+          "id": "human",
+          "action": "Review entire film, all cuts, motion, dialogue, subtitles, rights and owner approval separately.",
+          "evidence": "Distinct technical and artistic review outcomes."
+        },
+        {
+          "id": "handoff",
+          "action": "Deliver exact files and separate cover privately; preserve next-episode checkpoint and remaining defects.",
+          "evidence": "Private digest manifest, output readback and revision history."
+        }
+      ],
+      "stopIf": [
+        "Technical mismatch or clipped playback",
+        "Stale shot version",
+        "Review defects unresolved",
+        "Owner approval missing for approved status"
+      ]
+    },
+    {
+      "id": "completion-wake",
+      "stage": "handoff",
+      "objective": "Minimal registered event wakes a client without publishing private work.",
+      "checks": [
+        {
+          "id": "register",
+          "action": "Bind exact authorized sender, job/run identity, input digest and private receipt destination before render.",
+          "evidence": "Private completion registration."
+        },
+        {
+          "id": "signal",
+          "action": "Emit only minimal permitted marker after private result persistence; reconcile failures without duplicate posting.",
+          "evidence": "Actual sender/run marker and private output receipt."
+        },
+        {
+          "id": "verify",
+          "action": "Independently authenticate marker and check actual private result, deduplicate; use bounded authorized fallback if unsupported.",
+          "evidence": "Private verification result; event is not artistic approval."
+        }
+      ],
+      "stopIf": [
+        "Sender/marker untrusted",
+        "Result bytes absent",
+        "Private data would be exposed",
+        "Auto-publishing not approved"
+      ]
+    }
+  ]
+}
