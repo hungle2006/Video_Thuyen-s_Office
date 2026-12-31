@@ -11,6 +11,10 @@ private story archive, or proof that the current remote tools are connected.
 Read [AGENTS.md](../../AGENTS.md) and the
 [recipe runbook](../../docs/production-recipes.md). Existing Office approval,
 security, tool scopes and data model remain authoritative.
+Use the [machine-readable catalog](recipes.json) or run
+`node scripts/production-recipes.mjs --list` and then
+`node scripts/production-recipes.mjs <recipe-id>` from the repository root.
+These are static guidance and checks, not an authorization or execution queue.
 
 ## 1. Resume from the correct revision
 

@@ -11,8 +11,11 @@ identities or render results are bundled.
 | Location | Purpose |
 |---|---|
 | `skills/film-production-recipes/SKILL.md` | Direction, editing, motion, language, audio and acceptance practices |
+| `skills/film-production-recipes/recipes.json` | Machine-readable index of eight production recipes, with checks, evidence and blockers |
+| `scripts/production-recipes.mjs` | Local read-only CLI for listing or selecting a validated recipe |
+| `src/v3/production-recipes/catalog.js` | Bounded catalog schema, lookup and duplicate-ID validation |
 | `src/v3/production-recipes/gates.js` | Pure, zero-dependency helpers for versioned render routing and technical evidence consistency |
-| `test/production-recipes.test.js` | Deterministic synthetic fixtures; no model or cloud calls |
+| `test/production-recipes.test.js`, `test/production-recipe-catalog.test.js` | Deterministic synthetic fixtures; no model or cloud calls |
 | `docs/production-recipes.md` | This operator guide, receipt contracts and failure recovery |
 
 The local Studio's existing capabilities are documented in
@@ -24,6 +27,23 @@ timed-dialogue changes must be independently merged/tested before claiming
 that their routes are available. This additive recipe does not modify MCP,
 server routes, UI, existing state schemas, Firestore, cloud authentication or
 provider wiring.
+
+## Machine-readable recipes
+
+From the repository root:
+
+```sh
+node scripts/production-recipes.mjs --list
+node scripts/production-recipes.mjs dialogue-edit
+node scripts/production-recipes.mjs horror-2d
+```
+
+Without a selector the command returns the full catalog. These fixed JSON
+recipes contain a stage, objective, actions, expected evidence and stop
+conditions. They are validated for shape, duplicates, field bounds and known
+stages, but are guidance rather than automatic runtime enforcement. A future
+AI can retrieve one concise recipe without rereading the whole narrative or
+any private media. Use the existing Office tools for actual owner actions.
 
 ## Production path
 
@@ -157,7 +177,7 @@ helper does not prove word accuracy, emotional performance or visual lip sync.
 ## Tests
 
 ```sh
-node --test test/production-recipes.test.js
+node --test test/production-recipes.test.js test/production-recipe-catalog.test.js
 npm run check
 npm test
 ```

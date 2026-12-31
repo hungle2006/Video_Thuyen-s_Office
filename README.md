@@ -43,6 +43,13 @@ tiếng, phụ đề, đóng gói và phục hồi kết quả. Mã kiểm tra �
 provider, tiêu tiền, công nhận chất lượng nghệ thuật hoặc xuất bản. Kịch bản,
 âm thanh, clip, thông tin tài khoản và dữ liệu render thật vẫn lưu riêng.
 
+```sh
+node scripts/production-recipes.mjs --list
+node scripts/production-recipes.mjs dialogue-edit
+```
+
+Chỉ mục JSON của các công thức được kiểm tra bằng mã và không tự thực thi công việc.
+
 
 ## V3 — MCP + image-first production exchange
 
