@@ -6,6 +6,10 @@ workspace and private V4.2 owner console are intentionally separate.
 The monochrome palette applies to controls and layout only. Original artwork,
 project thumbnails, video previews, and uploaded clips retain their source
 colors for accurate visual review. No grading or recoloring is applied.
+V5.3 uses concise Vietnamese task labels: remove redundant descriptions while
+retaining explicit draft, manual handoff, review, and storage warnings.
+Role labels are localized; stable English role keys and workspace storage
+remain compatible with earlier versions.
 
 ## Build and run
 - Local backend: `npm run start:local`, open `http://127.0.0.1:3000/studio`.

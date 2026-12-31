@@ -1,31 +1,31 @@
 // Browser-only working draft. Never persists owner tokens or private backend data.
 export const STORAGE_KEY = 'thuyen-studio-workspace-v5.1';
 export const STAGES = [
-  {id:'research',title:'Nghiên cứu',detail:'Ý tưởng và nguồn tham khảo'},
-  {id:'script',title:'Kịch bản',detail:'Câu chuyện và lời thoại'},
-  {id:'storyboard',title:'Storyboard',detail:'Cảnh, prompt và thời lượng'},
-  {id:'handoff',title:'Bàn giao',detail:'Gói sản xuất cho đối tác'},
-  {id:'review',title:'Kiểm định',detail:'Xem lại từng clip'},
-  {id:'delivery',title:'Hậu kỳ',detail:'Gói bàn giao cuối'}
+  {id:'research',title:'Nghiên cứu',detail:'Ý tưởng, nguồn'},
+  {id:'script',title:'Kịch bản',detail:'Kịch bản, lời thoại'},
+  {id:'storyboard',title:'Storyboard',detail:'Cảnh, prompt'},
+  {id:'handoff',title:'Bàn giao',detail:'Gói yêu cầu'},
+  {id:'review',title:'Kiểm định',detail:'Duyệt từng clip'},
+  {id:'delivery',title:'Hậu kỳ',detail:'Timeline, phụ đề'}
 ];
 export const NAV = [
-  ['Không gian làm việc',[['overview','Tổng quan'],['projects','Dự án'],['research','Nghiên cứu'],['script','Kịch bản']]],
-  ['Sản xuất',[['storyboard','Storyboard'],['characters','Nhân vật'],['assets','Thư viện'],['handoff','Bàn giao sản xuất'],['review','Kiểm định'],['delivery','Hậu kỳ & xuất bản']]],
+  ['Quản lý',[['overview','Tổng quan'],['projects','Dự án'],['research','Nghiên cứu'],['script','Kịch bản']]],
+  ['Sản xuất',[['storyboard','Storyboard'],['characters','Nhân vật'],['assets','Thư viện'],['handoff','Bàn giao'],['review','Kiểm định'],['delivery','Hậu kỳ']]],
   ['Hệ thống',[['agents','Đội ngũ AI'],['connections','Kết nối'],['settings','Cài đặt']]]
 ];
 export const TITLES = Object.fromEntries(NAV.flatMap(([,items])=>items));
 export const REFS = [
-  {title:'Miko & Luna',kind:'Thiết kế nhân vật',url:'/art-assets/v2/miko-luna-hero.jpg',alt:'Hai robot Miko và Luna trong xưởng',desc:'Mẫu tạo hình 3D V2 của xưởng.'},
-  {title:'Character families',kind:'Thiết kế nhân vật',url:'/character-assets/character-families-hero.jpg',alt:'Các nhân vật nguyên bản trong xưởng',desc:'Bộ thử nghiệm nhân vật động vật, trái cây và đồ vật.'},
-  {title:'Energy Cell',kind:'Video mẫu',url:'/animation-assets/cinematic/energy-cell-preview.mp4',alt:'Trích đoạn hoạt hình Energy Cell',desc:'Animatic nguyên bản, không thoại và không nhạc.'}
+  {title:'Miko & Luna',kind:'Thiết kế nhân vật',url:'/art-assets/v2/miko-luna-hero.jpg',alt:'Hai robot Miko và Luna trong xưởng',desc:'Mẫu nhân vật 3D.'},
+  {title:'Bộ nhân vật',kind:'Thiết kế nhân vật',url:'/character-assets/character-families-hero.jpg',alt:'Các nhân vật nguyên bản trong xưởng',desc:'Động vật, trái cây, đồ vật.'},
+  {title:'Energy Cell',kind:'Video mẫu',url:'/animation-assets/cinematic/energy-cell-preview.mp4',alt:'Trích đoạn hoạt hình Energy Cell',desc:'Hoạt hình mẫu, không thoại, không nhạc.'}
 ];
 export const ROLE_LIST = [
-  ['Director','Định hướng nội dung, mạch cảm xúc và duyệt ý tưởng.'],
-  ['Researcher','Nghiên cứu xu hướng, ghi nguồn, tạo đề xuất.'],
-  ['Screenwriter','Kịch bản từng cảnh, hội thoại, hook và cliffhanger.'],
-  ['Art Director','Khóa tạo hình, storyboard, continuity.'],
-  ['Producer','Đóng gói yêu cầu, bàn giao và theo dõi sản xuất.'],
-  ['QA Critic','Đối chiếu hình ảnh, lời thoại, thời lượng, continuity.']
+  ['Director','Định hướng câu chuyện, duyệt ý tưởng.','Đạo diễn'],
+  ['Researcher','Tìm xu hướng và nguồn tham khảo.','Nghiên cứu'],
+  ['Screenwriter','Viết kịch bản, lời thoại, mở đầu và kết tập.','Biên kịch'],
+  ['Art Director','Khóa tạo hình và đồng nhất các cảnh.','Chỉ đạo mỹ thuật'],
+  ['Producer','Bàn giao yêu cầu và theo dõi tiến độ.','Sản xuất'],
+  ['QA Critic','Kiểm tra hình ảnh, thoại, thời lượng, tính nhất quán.','Kiểm định']
 ];
 const sceneSeed = [
  ['Mặt Trăng bị vỡ',4,'Bầu trời đêm, mặt trăng nguyên vẹn nứt ra, ánh sáng vàng trào ra.','Miko: Chuyện gì đang xảy ra vậy?'],
@@ -75,11 +75,11 @@ export function invalidate(p,id){
 export function stageError(p,id){
   const i=STAGES.findIndex(s=>s.id===id);
   if(i<0)return 'Công đoạn không tồn tại.';
-  if(STAGES.slice(0,i).some(s=>!p.completed.includes(s.id)))return 'Hãy xác nhận các công đoạn trước.';
-  if(id==='research'&&!p.research.trim())return 'Hãy lưu ý tưởng hoặc kết quả nghiên cứu.';
-  if(id==='script'&&!p.script.trim())return 'Hãy lưu nội dung kịch bản.';
-  if(id==='storyboard'&&(!p.scenes.length||p.scenes.some(s=>!s.title.trim()||!s.prompt.trim()||s.duration<1||s.duration>15)))return 'Mỗi cảnh cần tên, prompt và thời lượng 1–15 giây.';
-  if(id==='review'&&(!p.scenes.length||approved(p)!==p.scenes.length))return 'Tất cả cảnh cần có kết quả kiểm định đạt.';
+  if(STAGES.slice(0,i).some(s=>!p.completed.includes(s.id)))return 'Xác nhận bước trước.';
+  if(id==='research'&&!p.research.trim())return 'Lưu ý tưởng nghiên cứu.';
+  if(id==='script'&&!p.script.trim())return 'Lưu kịch bản.';
+  if(id==='storyboard'&&(!p.scenes.length||p.scenes.some(s=>!s.title.trim()||!s.prompt.trim()||s.duration<1||s.duration>15)))return 'Nhập tên, prompt và thời lượng (1–15 giây).';
+  if(id==='review'&&(!p.scenes.length||approved(p)!==p.scenes.length))return 'Tất cả cảnh phải đạt kiểm định.';
   return '';
 }
 export function completeStage(p,id){
