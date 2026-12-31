@@ -40,6 +40,8 @@ For actual Office APIs see [local studio](../../docs/integrated-local-studio-v42
 and [maintainers](../../docs/maintainers.md). Use the actual deployed branch's
 capabilities; do not assume optional archive, timing or cloud features exist.
 
+Before coordinating multiple production agents, read the [frame-locked film production team](../../docs/film-production-team.md) runbook. It separates actual rig/temporal character acting from layered prop effects, requires a budget-checked critical pilot before costly batching, and adds CPU media diagnostics that never certify aesthetics or release.
+
 ## 2. Story, performance and shot recipes
 
 - Specify target audience, genre, cast, story premise, language, subtitle
