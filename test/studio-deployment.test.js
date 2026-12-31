@@ -70,3 +70,10 @@ test('Monochrome UI does not desaturate production media', async () => {
   assert.doesNotMatch(css, /\bsaturate\s*\(/i, 'Do not alter production media saturation');
   assert.doesNotMatch(css, /\b(?:hue-rotate|sepia|invert)\s*\(/i, 'Do not recolor source media');
 });
+
+test('Horizontal task deck remains inside the Studio grid track', async () => {
+  const css = await readFile(join(root, 'public/studio.css'), 'utf8');
+  assert.match(css, /\.view\.stack,\.task-content\{grid-template-columns:minmax\(0,1fr\);min-width:0\}/);
+  assert.match(css, /\.office-intro,\.work-deck,\.task-rail\{min-width:0\}/);
+  assert.match(css, /\.task-rail\{width:100%;max-width:100%\}/);
+});

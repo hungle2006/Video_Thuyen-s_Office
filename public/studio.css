@@ -249,3 +249,9 @@ kbd{font-family:inherit;font-size:11px;line-height:1.6}
 @media(max-width:1080px){.office-intro{gap:22px}.task-rail{grid-auto-columns:minmax(188px,calc((100% - 28px)/3))}}
 @media(max-width:760px){.office-intro{grid-template-columns:1fr;gap:20px;padding:6px 0 10px}.intro-copy{gap:13px}.intro-copy h2{font-size:clamp(44px,11vw,68px)}.project-cover{height:190px}.task-rail{grid-auto-columns:minmax(172px,calc((100% - 14px)/2))}.task-card{min-height:210px}.task-tabs a{padding:10px 12px;font-size:13px}.task-tabs{margin-top:-4px}.scope{flex-wrap:wrap}.scope select{flex:1 1 180px}}
 @media(prefers-reduced-motion:reduce){.task-card:hover{transform:none}}
+
+/* Contain the intrinsic width of the scrollable deck and long task content. */
+.view.stack,.task-content{grid-template-columns:minmax(0,1fr);min-width:0}
+.office-intro,.work-deck,.task-rail{min-width:0}
+.task-rail{width:100%;max-width:100%}
+@media(min-width:761px){.office-intro{padding:6px 0 14px}.project-cover{height:clamp(138px,14vw,185px)}}
