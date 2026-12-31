@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const config = JSON.parse(await readFile(join(root, 'vercel.json'), 'utf8'));
 const files = [
-  'index.html', 'studio.css', 'studio.js', 'studio-model.js', 'studio-views.js',
+  'index.html', 'studio.css', 'studio.js', 'studio-model.js', 'studio-views.js', 'studio-tasks.js',
   'art-assets/v2/miko-luna-hero.jpg',
   'character-assets/character-families-hero.jpg',
   'animation-assets/cinematic/energy-cell-preview.mp4', 'vercel.json'
@@ -44,7 +44,7 @@ test('Git-linked Vercel selects the isolated Studio build rather than the legacy
     });
     const html = await readFile(join(out, 'index.html'), 'utf8');
     assert.match(html, /<script type="module" src="\/studio\.js"/);
-    for (const file of ['studio.js', 'studio-views.js']) {
+    for (const file of ['studio.js', 'studio-views.js', 'studio-tasks.js']) {
       const code = await readFile(join(out, file), 'utf8');
       for (const [, dependency] of code.matchAll(/from ['"]\.\/([^'"]+)['"]/g)) {
         assert.ok(published.includes(dependency), 'Missing browser module: ' + dependency);
