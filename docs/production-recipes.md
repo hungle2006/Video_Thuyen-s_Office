@@ -17,6 +17,7 @@ identities or render results are bundled.
 | `src/v3/production-recipes/gates.js` | Pure, zero-dependency helpers for versioned render routing and technical evidence consistency |
 | `test/production-recipes.test.js`, `test/production-recipe-catalog.test.js` | Deterministic synthetic fixtures; no model or cloud calls |
 | `docs/production-recipes.md` | This operator guide, receipt contracts and failure recovery |
+| `docs/production-revision-playbook.md` | Versioned correction knowledge, private revision-record template, retake triage and film-level wake rules |
 
 The local Studio's existing capabilities are documented in
 [integrated local studio](integrated-local-studio-v42.md),
@@ -67,6 +68,18 @@ any private media. Use the existing Office tools for actual owner actions.
    progress; use authenticated private results for acceptance. No artistically
    approved or publishable claim follows automatically from a signal.
 
+## Reuse improvements rather than repeat mistakes
+
+Use the [versioned film revision playbook](production-revision-playbook.md)
+for new corrections and cross-AI handoff. Document each defect, exact changed
+revision, before/after observations, tests, unknowns and next step. A wrong
+prop, missing critical word or unusable mouth performance remains HOLD even
+when technical receipts match. Reconcile existing jobs first, then repair the
+smallest necessary shot set within live free-only capacity. Film completion
+has its own registered minimal signal, which is only eligible after a fully
+checked current master and durable private evidence; CI/batch delivery is not
+a film PASS. No owner approval or publishing permission follows from a signal.
+
 ## Private handoff files (suggested layout, never commit)
 
 ```text
@@ -79,6 +92,7 @@ any private media. Use the existing Office tools for actual owner actions.
   render-registrations.json # opaque job key + private provider references
   clips/                    # actual untouched provider outputs
   review/                   # sample frames, receipt, measured QA, decisions
+  revision-log.json         # defect, before/after, fix, actual retest, next step
   delivery/                 # master, SRT, optional cover, delivery receipt
   next-episode.json
 ```

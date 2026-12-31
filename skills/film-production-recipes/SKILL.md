@@ -31,6 +31,8 @@ Recover three distinct layers:
    scoped completion-signal configuration. Credentials belong to the separate
    approved secret store/browser, never a handoff.
 
+Read the versioned [revision-memory and corrective playbook](../../docs/production-revision-playbook.md) before any retake or resume. For every defect, persist the actual observation, affected frames/line, old and new revisions, hypothesis, exact change, dependent checks, result and next action in the private revision log. Keep passed versions intact. Do not reconstruct missing project state from memory.
+
 Obtain current authorized files, verify bytes against their recorded digests,
 and mark missing sources as missing rather than inventing history. A local
 copy, archive claim, job event, or public PR does not prove a rendered clip.
@@ -165,6 +167,13 @@ original nonmusical foley; don't reproduce protected music.
   record digest, size, timings, per-shot evidence, current QA limitations and
   the next concrete episode action in private storage. Future AI starts with
   this approved private checkpoint, not a reconstruction from chat.
+
+## 6. Corrective gates and continuation
+
+- A technically valid clip may still be HOLD when a required prop is missing, a reveal is visually incoherent, a character changes identity, a line changes meaning, or motion is static. Review the adjacent cuts and repair only the smallest causal defect set. Retake exact missing/failed material only after reconciling registered jobs and live budget.
+- Explicitly check CPU-supervisor plus GPU/container concurrency, model/image build and storage costs; read actual selected-account usage history if the observed balance differs from estimates. Bound startup/execution time and retry count. Preserve real source/reference/voice assets and receipts in durable private storage before an ephemeral workspace can reset.
+- Never treat a dropped negation or other meaning-critical ASR mismatch as harmless simply because waveform lag is zero. Listen to the actual full line; if unresolved, retake or HOLD. Version the new speech, dependent shots and final mux. Visual mouth, acting and prop checks remain separate.
+- A registered film-level PASS signal is only eligible after the actual current full master, caption and private evidence receipts pass the applicable checks. Do not emit it for preproduction, code CI, a provider batch, a partial film, or a technical metadata match with unresolved major/critical defects. Use the exact authorized event convention and independent readback documented in the [revision playbook](../../docs/production-revision-playbook.md#6-final-gate-and-completion-events); it never grants publication, spending, owner approval or merge authority.
 
 The [standalone receipt helpers](../../src/v3/production-recipes/gates.js)
 support deduplication and consistency checks. They do not interpret a file,

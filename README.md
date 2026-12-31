@@ -43,6 +43,8 @@ tiếng, phụ đề, đóng gói và phục hồi kết quả. Mã kiểm tra �
 provider, tiêu tiền, công nhận chất lượng nghệ thuật hoặc xuất bản. Kịch bản,
 âm thanh, clip, thông tin tài khoản và dữ liệu render thật vẫn lưu riêng.
 
+Khi sửa hoặc tiếp tục một tập, đọc thêm [sổ tay ghi nhớ cải tiến và sửa lỗi phim v1.0](docs/production-revision-playbook.md): nguyên nhân lỗi, phương án sửa nhỏ nhất, kiểm định trước/sau, điều kiện phát tín hiệu hoàn thành và mẫu hồ sơ riêng tư để AI khác tiếp tục đúng phiên bản.
+
 ```sh
 node scripts/production-recipes.mjs --list
 node scripts/production-recipes.mjs dialogue-edit

@@ -21,11 +21,17 @@
           "id": "locale",
           "action": "Freeze cast design, character names, spoken language, subtitle locale and audience before production.",
           "evidence": "Approved original series bible."
+        },
+        {
+          "id": "next-state",
+          "action": "Record actual previous ending, character motives, who knows each clue, and unchanged owner facts; every subsequent hook must follow a consequence.",
+          "evidence": "Private approved next-episode checkpoint and decision log."
         }
       ],
       "stopIf": [
         "Missing prior approved revision",
-        "Unresolved material story or audience contradiction"
+        "Unresolved material story or audience contradiction",
+        "Material conflict with locked story facts"
       ]
     },
     {
@@ -47,12 +53,18 @@
           "id": "review",
           "action": "Review actual frames and temporal body/face movement; retake or justify a reaction/prop cutaway.",
           "evidence": "Timestamped sampled-frame and motion review."
+        },
+        {
+          "id": "revision-triage",
+          "action": "Log actual timestamped failure and previous revision; isolate the smallest affected shot set. Review adjacent entry/exit, prop contact, costume and eyeline before and after a replacement.",
+          "evidence": "Private before/after revision record, exact source digests, reviewed neighboring shots."
         }
       ],
       "stopIf": [
         "Unapproved reference change",
         "Clip lacks visible intended motion",
-        "Unresolved identity or continuity defect"
+        "Unresolved identity or continuity defect",
+        "Material prop or identity mismatch even when decode passes"
       ]
     },
     {
@@ -74,12 +86,18 @@
           "id": "sound",
           "action": "Use original nonmusical foley and voice, keep playback levels reasonable; no flashing or arbitrary startling loudness.",
           "evidence": "Rights and measured final audio levels; artistic review."
+        },
+        {
+          "id": "prop-causality",
+          "action": "Show actual physical threat, required clue or prop, full-body reaction and consequence; use a motivated cutaway only if it repairs the causal continuity without inventing unseen action.",
+          "evidence": "Adjacent-frame/clip review, exact prop state, coherent cause and response."
         }
       ],
       "stopIf": [
         "Scare disconnected from story",
         "Clipped dialogue or excessively loud effect",
-        "Static images presented as animated characters"
+        "Static images presented as animated characters",
+        "Required clue absent or causal reveal remains incoherent"
       ]
     },
     {
@@ -101,13 +119,19 @@
           "id": "retrieve",
           "action": "Use existing good motion; retrieve completed jobs without new generation. Owner-authorized Flow UI is a manual handoff, not an API.",
           "evidence": "Actual downloaded or private returned clips."
+        },
+        {
+          "id": "bounded-waves",
+          "action": "Check live scope, official credit transaction history when balance differs, estimate startup/build/supervisor/storage overhead, and size waves by both GPU and total container capacity. Reserve once; reconcile timeout before retry.",
+          "evidence": "Fresh private budget observation, scoped access, actual bounded job reservations and resource plan."
         }
       ],
       "stopIf": [
         "Insufficient included credits",
         "Unknown or positive incremental charge",
         "Queued/running/uncertain prior submission",
-        "Unapproved provider"
+        "Unapproved provider",
+        "Uncertain charges or active/uncertain job duplicated"
       ]
     },
     {
@@ -129,12 +153,18 @@
           "id": "readback",
           "action": "Independently read back durable copy and compare exact hash/bytes; retain previous revision.",
           "evidence": "Matching private-copy receipt."
+        },
+        {
+          "id": "reset-reconcile",
+          "action": "Before a temporary session resets, pin new references, exact WAVs, manifest, call IDs, source clips and defect/checkpoint history. On reset read back private bytes and reconcile prior registrations before producing anything.",
+          "evidence": "Private verified readback and actual prior-job status; exact hash/size/revision."
         }
       ],
       "stopIf": [
         "Missing actual bytes or source identity",
         "Decode/hash mismatch",
-        "No durable verified private copy"
+        "No durable verified private copy",
+        "Required source or receipt unavailable after session reset"
       ]
     },
     {
@@ -161,13 +191,24 @@
           "id": "captions",
           "action": "Align selected-language SRT; preserve platform provenance. Reframe only genuine hallucinated text and keep important gesture/face.",
           "evidence": "Subtitle cue review and recorded non-destructive crop reason/geometry."
+        },
+        {
+          "id": "meaning-critical",
+          "action": "Compare exact line text with independent ASR and listen for meaning-changing omissions/substitutions, particularly negations, names, identity or amounts. Retake the full line in the approved voice when needed; revise dependent timing and mux checks.",
+          "evidence": "Original and retake WAV hashes, actual recognition/perceptual results, updated measured timing."
+        },
+        {
+          "id": "revision-log",
+          "action": "Record observed defect, frame/sample interval, previous/new version, repair method, changes, dependent shot checks, exact WAV source digest and actual after-test; retain source and previous master.",
+          "evidence": "Private versioned repair record and actual evidence, not a fabricated score."
         }
       ],
       "stopIf": [
         "Missing source WAV or cut words",
         "Unresolved waveform mismatch",
         "Inaudible lines or unusable captions",
-        "Unresolved material visual mismatch"
+        "Unresolved material visual mismatch",
+        "Unresolved meaning-critical speech discrepancy"
       ]
     },
     {
@@ -194,13 +235,19 @@
           "id": "handoff",
           "action": "Deliver exact files and separate cover privately; preserve next-episode checkpoint and remaining defects.",
           "evidence": "Private digest manifest, output readback and revision history."
+        },
+        {
+          "id": "hold-release",
+          "action": "Release only current full master with actual complete speech, correct captions, coherent props, action, identity and all required source/edit/rights checks; label technical, creative, owner and delivery state separately.",
+          "evidence": "Full decode and listen/watch review, no material unresolved defect, private master hash/readback."
         }
       ],
       "stopIf": [
         "Technical mismatch or clipped playback",
         "Stale shot version",
         "Review defects unresolved",
-        "Owner approval missing for approved status"
+        "Owner approval missing for approved status",
+        "Unresolved major or critical defect despite matching technical metadata"
       ]
     },
     {
@@ -222,13 +269,19 @@
           "id": "verify",
           "action": "Independently authenticate marker and check actual private result, deduplicate; use bounded authorized fallback if unsupported.",
           "evidence": "Private verification result; event is not artistic approval."
+        },
+        {
+          "id": "film-level-pass",
+          "action": "Separate code CI, provider batch and registered film-level events. For film PASS, first persist the exact current full master and independent QA receipts, privately bind actor, event ID, revision and dedup state; then emit only the exact permitted opaque marker.",
+          "evidence": "Verified full private master and QA/readback, authorized marker and deduplication receipt."
         }
       ],
       "stopIf": [
         "Sender/marker untrusted",
         "Result bytes absent",
         "Private data would be exposed",
-        "Auto-publishing not approved"
+        "Auto-publishing not approved",
+        "Partial film, unverified master or stale revision presented as film PASS"
       ]
     }
   ]
