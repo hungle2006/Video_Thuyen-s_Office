@@ -12,6 +12,8 @@
     "test": "node --test test/*.test.js",
     "check": "node scripts/check.mjs",
     "preflight": "node scripts/preflight.mjs",
-    "start:local": "node scripts/start-local.mjs"
+    "start:local": "node scripts/start-local.mjs",
+    "inventory": "node scripts/office-inventory.mjs",
+    "reuse-first": "node scripts/reuse-first.mjs"
   }
 }
