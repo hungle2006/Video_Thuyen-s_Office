@@ -1,6 +1,21 @@
 # Thuyen’s Office — AI Video Factory
 
-Bản khung MVP (v0.1) cho xưởng video ngắn AI hướng đến TikTok Việt Nam. Đây là ứng dụng quản lý quy trình chạy cục bộ bằng Node.js, **chưa tự tạo video và chưa kết nối TikTok**.
+Xưởng sản xuất phim AI hướng đến video ngắn và series. Bản hiện tại là
+Studio local Node.js/FFmpeg có quản lý sản xuất, duyệt cảnh, hậu kỳ và lưu
+trữ riêng. Public Studio chỉ là bản nháp tĩnh; cloud MCP chỉ có hai công cụ
+đọc trong mã nguồn, chưa đồng nghĩa với nghiệm thu triển khai. Google
+Flow/Modal nhận gói công việc thủ công; không tự gọi model hay đăng TikTok.
+
+**Bắt đầu ở một nơi:** [bản đồ dự án và quy trình bảo trì](docs/project-map.md)
+liệt kê các module, giao diện, dữ liệu, skill, kiểm thử và ranh giới tích hợp.
+Chạy `npm run inventory` để lấy chỉ mục JSON trực tiếp từ các danh mục mã nguồn
+(đọc tệp trong repo, không đọc dữ liệu riêng, không gọi mạng).
+
+Bộ [OSS film toolkit](docs/oss-film-toolkit.md) bổ sung QA media offline,
+xuất timeline OTIO và adapter khẩu hình Rhubarb tùy chọn. Đọc [skill](skills/film-production-oss/SKILL.md) trước khi dùng.
+
+Các mục ghi phiên bản dưới đây là lịch sử cải tiến, không phải các ứng dụng
+độc lập cần cài thêm.
 
 ## Chạy thử
 
@@ -15,7 +30,7 @@ npm test
 Có thể chạy `npm run dev` để tự tải lại server khi sửa mã.
 Dữ liệu lưu ở `data/state.json` (không commit). Có thể cấu hình PORT, HOST, DATA_DIR qua biến môi trường. Mặc định chỉ bind localhost; **không deploy công khai** vì chưa có đăng nhập.
 
-## Có gì trong MVP?
+## Nền tảng MVP (giữ tương thích)
 
 - Dashboard, quản lý xu hướng có nguồn và điểm đánh giá thủ công.
 - Quản lý dự án theo 11 công đoạn; ghi nhận kết quả, kiểm tra và duyệt.
@@ -51,6 +66,9 @@ node scripts/production-recipes.mjs dialogue-edit
 ```
 
 Chỉ mục JSON của các công thức được kiểm tra bằng mã và không tự thực thi công việc.
+Trước khi dựng cảnh kinh dị mới, dùng [skill reuse-first](skills/horror-reuse-first/SKILL.md):
+`npm run reuse-first -- PRIVATE_PLAN.json` là công cụ quyết định thuần túy,
+không tải model hoặc tự dispatch. Giữ kế hoạch và kết quả trong kho riêng.
 
 
 ## V3 — MCP + image-first production exchange

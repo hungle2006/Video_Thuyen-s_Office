@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {validateStill} from './planning/still-job.js';
 import {find,uid,requireThat} from './core.js';
+import {scanMediaQuality} from './quality/media-scan.js';
 const exec=promisify(execFile);
 const run=(cmd,args)=>exec(cmd,args,{timeout:180000,maxBuffer:1024*1024,windowsHide:true});
 export const mediaPath=(dir,id,ext='mp4')=>{requireThat(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)&&['mp4','jpg','wav'].includes(ext),'Invalid asset ID');return resolve(dir,id+'.'+ext);};
@@ -65,6 +66,8 @@ export async function execute(dir,s,j){
   if(j.type==='inspect'){
    const a=find(s.assets,j.assetId),p=await verifyAsset(dir,a);const result=await probe(p),frames=[];
    result.audioEvidence=await audioEvidence(p,result.audio);
+   result.qualityScan=await scanMediaQuality(p,result);
+   await verifyAsset(dir,a);
    for(const f of [0.05,0.5,0.95]){
     const id=uid(),time=Math.min(result.duration-0.02,result.duration*f),frame=await output(id,'jpg');
     await ff(['-ss',String(Math.max(0,time)),'-protocol_whitelist','file,pipe','-f','mov','-enable_drefs','0','-i',p,'-frames:v','1','-vf','scale=360:-2','-threads','1',frame]);
@@ -105,7 +108,7 @@ export async function execute(dir,s,j){
   await ff([...args,'-filter_complex_threads','1','-filter_complex',filters.join(';'),'-map','[v]','-map','[a]','-c:v','libx264','-threads','2','-preset','veryfast','-crf','20','-pix_fmt','yuv420p','-c:a','aac','-movflags','+faststart',out]);
   const p=await probe(out);
   requireThat(p.technicalPass&&Math.abs(p.duration-targetSeconds)<=0.25,'Rendered output fails duration or aspect validation');
-  p.audioEvidence=await audioEvidence(out,p.audio);p.targetSeconds=targetSeconds;if(track){requireThat(p.audio&&p.audioEvidence.state!=='near_silent'&&p.audioEvidence.state!=='unavailable','Dialogue output is silent');p.dialogueTrack={...track,continuous:true,verifiedDuration:track.duration,semanticQa:'human_required'};}
+  p.audioEvidence=await audioEvidence(out,p.audio);p.qualityScan=await scanMediaQuality(out,p,{requireAudio:!!track});p.targetSeconds=targetSeconds;if(track){requireThat(p.audio&&p.audioEvidence.state!=='near_silent'&&p.audioEvidence.state!=='unavailable','Dialogue output is silent');p.dialogueTrack={...track,continuous:true,verifiedDuration:track.duration,semanticQa:'human_required'};}
   const receipt=await integrity(out);return {result:{assetId:id,...p,sha256:receipt.sha256},assets:[{id,kind:'video',episodeId:j.episodeId,...receipt,integritySource:'generated_sha256',name:'assembled.mp4'}]};
  }catch(err){await Promise.all(paths.map(p=>unlink(p).catch(()=>{})));throw err;}
 }

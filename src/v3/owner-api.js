@@ -15,6 +15,7 @@ import {queueStill} from './planning/still-job.js';
 import {mime} from './security.js';
 import {setDialogueTrack, exportTimedDialogueSrt, verifyTimedDialogueTrack} from './dialogue/track.js';
 import {exportArchive,previewArchive,importArchive} from './archive/studio.js';
+import {buildEditorialManifest} from './editorial/manifest.js';
 // Explicit local owner operations use the same domain validation as MCP, with
 // no JSON-RPC connection, AI credential or remote provider.
 const localStudioTools=new Set(['create_episode','save_character_profile','save_memory','inspect_video','save_quality_review','assemble_video','export_production_package','get_worker_health','create_revision_package']);
@@ -28,6 +29,8 @@ export function createOwnerApi({view,tx,dir,json,body,callTool}){
   if(req.method==='GET'&&path==='/api/v3/owner/archive'){json(res,200,exportArchive(view()));return true;}
   if(req.method==='GET'&&path==='/api/v3/state'){json(res,200,view());return true;}
   if(req.method==='GET'&&path==='/api/v3/pipelines'){json(res,200,{pipelines:catalog});return true;}
+  const editorialPath=path.match(/^\/api\/v3\/editorial\/([\w-]+)$/);
+  if(req.method==='GET'&&editorialPath){const snapshot=view(),episode=c.find(snapshot.episodes,editorialPath[1]);const report=await buildEditorialManifest(dir,snapshot,episode);c.requireThat(view()===snapshot,'State changed during editorial export');json(res,200,report);return true;}
   const deliveryPath=path.match(/^\/api\/v3\/delivery\/([\w-]+)$/);
   if(req.method==='GET'&&deliveryPath){const s=view(),e=c.find(s.episodes,deliveryPath[1]),report=delivery(s,e);await verifyAsset(dir,c.find(s.assets,report.assetId));json(res,200,report);return true;}
   const op=path.match(/^\/api\/v3\/owner\/(\w+)$/);

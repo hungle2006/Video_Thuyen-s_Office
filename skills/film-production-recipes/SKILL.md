@@ -16,6 +16,8 @@ Use the [machine-readable catalog](recipes.json) or run
 `node scripts/production-recipes.mjs <recipe-id>` from the repository root.
 These are static guidance and checks, not an authorization or execution queue.
 
+For a zero-additional-charge horror pilot and reuse-first provider decision, use the dedicated [horror-reuse-first skill](../horror-reuse-first/SKILL.md) before a new render.
+
 ## 1. Resume from the correct revision
 
 Recover three distinct layers:

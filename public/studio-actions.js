@@ -32,6 +32,7 @@ export function createStudioActions({el,button,op,upload,download,saveText,state
       if(job.status==='succeeded'){
         const info=job.result;
         row.append(el('p',info.width+'×'+info.height+' · '+info.duration.toFixed(2)+'s · audio '+(info.audioEvidence?.state??'unknown')));
+        if(info.qualityScan)row.append(el('p','Full decode: '+info.qualityScan.decodedFrames+' frames · '+(info.qualityScan.flags.length?'Cần xem lại: '+info.qualityScan.flags.join(', '):'Không phát hiện lỗi kỹ thuật theo ngưỡng')+' · Không thay thế duyệt nghệ thuật.'));
         for(const frame of info.frames??[])row.append(download(frame.id,'jpg'));
         const score=input('Điểm 0–100'),notes=input('Nhận xét sau khi xem video, lời thoại và 3 ảnh kiểm tra','textarea'),issues=input('JSON lỗi theo timestamp (hoặc [])','textarea');
         score.type='number';score.min='0';score.max='100';issues.value='[]';

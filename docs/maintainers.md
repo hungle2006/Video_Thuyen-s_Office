@@ -5,6 +5,9 @@
 ```mermaid
 flowchart TD
   S[src/server.js - HTTP local] --> ST[src/local/state-store.js]
+  S --> L[src/local/legacy-api.js]
+  S --> P[src/local/static-api.js + public-routes.js]
+  P --> BLD[scripts/build-studio-preview.mjs - same allowlist]
   S --> G[src/v3/gateway.js - composition]
   G --> H[src/v3/mcp-http.js]
   H --> T[src/v3/tool-catalog.js + tool-service.js]
@@ -34,7 +37,7 @@ flowchart TD
 
 ## Development and release
 
-1. Run `npm run preflight` and `npm run check`.
+1. Read [project map](project-map.md), run `npm run inventory`, `npm run preflight` and `npm run check`.
 2. Run `npm test`. Tests use synthetic media and no hosted credentials.
 3. CI also provisions the local Firestore emulator. Do not claim hosted
    verification from local fixtures. For an exact emulator command, see

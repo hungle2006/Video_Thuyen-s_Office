@@ -6,3 +6,7 @@ data/
 *.log
 .DS_Store
 dist-studio/
+
+# Python local render/event tools
+__pycache__/
+*.py[cod]

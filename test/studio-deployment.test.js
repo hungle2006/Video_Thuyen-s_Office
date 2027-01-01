@@ -26,6 +26,7 @@ test('Git-linked Vercel selects the isolated Studio build rather than the legacy
   try {
     await mkdir(join(fixture, 'scripts'));
     await cp(join(root, 'scripts/build-studio-preview.mjs'), join(fixture, 'scripts/build-studio-preview.mjs'));
+    await cp(join(root, 'src'), join(fixture, 'src'), { recursive: true });
     await cp(join(root, 'vercel.json'), join(fixture, 'vercel.json'));
     await cp(join(root, 'public'), join(fixture, 'public'), { recursive: true });
     await mkdir(join(fixture, config.outputDirectory));

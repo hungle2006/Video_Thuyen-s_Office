@@ -47,6 +47,7 @@ test('Owner-only REST: two scenes, actual PCM dialogue across cut, stale pin and
    await op('record_source',{episodeId:e.id,shotId:s.id,versionId:v.id,kind:'generated_original',license:'Synthetic fixtures',confirmed:true});
    const j=await status((await op('inspect_video',{episodeId:e.id,shotId:s.id,versionId:v.id})).id);
    assert.equal(j.result.frames.length,3);
+   assert.equal(j.result.qualityScan.fullDecode,true);
    await op('save_quality_review',{episodeId:e.id,shotId:s.id,versionId:v.id,jobId:j.id,score:95,issues:[],notes:'Synthetic frame checked'});
    await op('approve_shot',{episodeId:e.id,shotId:s.id,versionId:v.id,confirmed:true});
   }
@@ -76,6 +77,16 @@ test('Owner-only REST: two scenes, actual PCM dialogue across cut, stale pin and
   await writeFile(audioPath,original);
   assert.equal((await op('approve_final',{...approve,jobId:mixed.id})).phase,'final');
   const delivery=await (await raw('/api/v3/delivery/'+e.id)).json();assert.equal(delivery.dialogueTrack.sha256,a.sha256);assert.equal(delivery.publicationAuthorized,false);
+  assert.equal((await raw('/api/v3/editorial/'+e.id,'GET',undefined,null)).status,401);
+  const response=await raw('/api/v3/editorial/'+e.id);
+  assert.equal(response.status,200,await response.clone().text());
+  const editorial=await response.json();
+  assert.equal(editorial.shots.length,2);assert.equal(editorial.durationFrames,60);
+  assert.equal(editorial.dialogue.sha256,a.sha256);assert.equal(editorial.finalMixRecreated,false);
+  assert.equal(editorial.publicationAuthorized,false);
+  await writeFile(audioPath,tampered);
+  assert.equal((await raw('/api/v3/editorial/'+e.id)).status,400);
+  await writeFile(audioPath,original);
  }finally{if(server&&server.exitCode===null){const exited=once(server,'exit');server.kill();await exited;}await rm(dir,{recursive:true,force:true});}
 });
 
