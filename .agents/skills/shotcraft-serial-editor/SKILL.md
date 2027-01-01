@@ -19,3 +19,19 @@ Upstream: [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), 
 6. Final review: decode all source frames, audit movement/contacts/mouth, audio waveform and independent ASR, caption safe area and sync, 1x human review if available. Report uncertain checks honestly, preserve original media watermark. Save project source/timeline/receipts privately and emit minimal completion signal only after accepted master. No automatic posting or spending.
 
 The planner is advisory; it never calls a model, publishes, sends a message or accesses external accounts. Use it before selecting the render jobs, not as proof of image quality.
+
+
+## CLI: progress, quality and GitHub receipt
+
+Run from the repository root with Python 3.11+ and FFmpeg/FFprobe installed. Keep the board, receipt and media files outside the public repository. A receipt maps a shot ID to e.g. `{"state":"rendered","file":"S01.mp4","sha256":"<64 lowercase hex>"}`; queued/running/failed values are local reports until verified against the provider. Do not invent receipts.
+
+```bash
+python .agents/skills/shotcraft-serial-editor/scripts/office_cli.py status PRIVATE_BOARD.json --receipts PRIVATE_RECEIPTS.json --media-root PRIVATE_MEDIA
+python .agents/skills/shotcraft-serial-editor/scripts/office_cli.py check PRIVATE_BOARD.json --receipts PRIVATE_RECEIPTS.json --media-root PRIVATE_MEDIA
+python .agents/skills/shotcraft-serial-editor/scripts/office_cli.py github-run --repo OWNER/REPO --run-id RUN_ID --head EXACT_COMMIT_SHA --attempt 1
+python -m unittest discover -s .agents/skills/shotcraft-serial-editor/scripts -v
+```
+
+`status` lists missing/reported/unverified shots; `check` verifies SHA-256, exact frame count, FPS, resolution and full video decode, flags prolonged stillness/black frames and exits 2 if incomplete. Default output is 720x1280; override with --width/--height for an explicit profile. A technical pass is not artistic acceptance: inspect actual motion, speech and subtitles, ASR and 1x playback before marking accepted. The read-only GitHub lookup uses the already authenticated GitHub CLI; it verifies repository, commit, run and attempt. Its success is not film acceptance.
+
+The existing isolated GitHub Actions `office-ci-signal` job emits `OFFICE_CI_DONE v1 SHA RUN ATTEMPT` for same-repository PRs after the test job completes; the assistant must verify the exact bot, current head, run and result before resuming. This CLI is part of that test job. Actual private render completion remains the separate render receipt; do not emit film-done based on CI, a queued job or a technical pass. Keep media, dialogue, credentials, and private receipt paths out of public comments.
