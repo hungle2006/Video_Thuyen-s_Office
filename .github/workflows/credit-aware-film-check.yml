@@ -1,0 +1,23 @@
+name: Credit-aware film offline tests
+on:
+  pull_request:
+    paths:
+      - 'tools/film-qa/credit_router.py'
+      - 'tools/film-qa/test_credit_router.py'
+      - 'docs/credit-aware-film-research.md'
+      - 'skills/credit-aware-film/**'
+      - '.github/workflows/credit-aware-film-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-credit-router:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validate cost-aware routing without contacting providers
+        working-directory: tools/film-qa
+        run: python3 -m unittest -v test_credit_router
