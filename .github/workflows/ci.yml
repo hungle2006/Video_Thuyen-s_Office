@@ -25,6 +25,11 @@ jobs:
       - run: npm run inventory
       - name: Modal event receipt tests
         run: cd tools/modal-events && python -m unittest -v
+      - name: Optional OTIO round-trip (isolated test dependency)
+        run: |
+          python -m pip install --no-deps --target "$RUNNER_TEMP/office-otio" opentimelineio==0.18.1
+          cd tools/otio
+          PYTHONPATH="$RUNNER_TEMP/office-otio" python -m unittest -v
 
   # This isolated job has no checkout or project code execution with write access.
   # Only same-repository PRs can emit the owner-approved public status marker.

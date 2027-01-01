@@ -15,7 +15,7 @@ for (const entry of Object.values(publicRoutes)) await access(resolve(root, 'pub
 for (const entry of previewFiles) await access(resolve(root, 'public', entry.source));
 const previewConfig = await readJson('vercel.json');
 if (previewConfig.outputDirectory !== 'dist-studio') throw new Error('Unsafe preview output directory');
-const skills = ['skills/film-production-recipes/SKILL.md', 'skills/horror-reuse-first/SKILL.md'];
+const skills = ['skills/film-production-recipes/SKILL.md', 'skills/horror-reuse-first/SKILL.md', 'skills/film-production-oss/SKILL.md'];
 for (const skill of skills) await access(resolve(root, skill));
 const counts = {
   localPages: localPages.length,

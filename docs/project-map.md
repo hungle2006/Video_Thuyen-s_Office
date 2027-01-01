@@ -37,9 +37,11 @@ flowchart LR
 | Specify/Clarify and sources | `src/v3/factory/`, `planning/` | evidence, 12 pipeline profiles, source rights and immutable brief |
 | Series and continuity | `src/v3/series/`, `characters/`, `hybrid/` | series bible, pinned character versions, drama and shot plans |
 | Art and animation | `src/v3/art/`, `animation/`, `scripts/art/`, `scripts/animation/`, `scripts/characters/` | original kits, preview animation, offline Blender build recipes |
-| Dialogue | `src/v3/dialogue/` | timed WAV metadata, continuity, SRT; no automatic speech generation claim |
-| Media/QA | `src/v3/media*.js`, `local-worker.js`, `storage-quota.js` | local FFmpeg, actual probing, evidence frames, assembly and checksum |
+| Dialogue | `src/v3/dialogue/`, `scripts/rhubarb-cues.mjs` | timed WAV metadata, continuity, SRT; no automatic speech generation claim |
+| Media/QA | `src/v3/media*.js`, `src/v3/quality/`, `local-worker.js`, `storage-quota.js` | local FFmpeg, actual probing, evidence frames, assembly and checksum |
 | Revision skill | `skills/film-production-recipes/`, `skills/horror-reuse-first/`, `src/v3/production-recipes/` | reusable production rules, spending/retry/completion gating |
+| Editorial interchange | `src/v3/editorial/`, `tools/otio/` | approved cut manifest, optional verified OTIO export |
+| OSS toolkit | `skills/film-production-oss/` | QA, editorial exchange, optional phonetic cues |
 | Private archive | `src/v3/archive/`, `public/archive.*` | owner-only archive metadata, preview/hash/import; not a public file library |
 | Cloud staging | `src/cloud/`, `firestore.rules`, `firestore.indexes.json` | OAuth read-only MCP, keyless Firestore, private R2 and queue foundations |
 | Event receipts | `.github/workflows/ci.yml`, `tools/modal-events/` | CI and Modal result evidence; no automatic provider dispatch |

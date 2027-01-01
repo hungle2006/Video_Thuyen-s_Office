@@ -11,6 +11,9 @@ liệt kê các module, giao diện, dữ liệu, skill, kiểm thử và ranh g
 Chạy `npm run inventory` để lấy chỉ mục JSON trực tiếp từ các danh mục mã nguồn
 (đọc tệp trong repo, không đọc dữ liệu riêng, không gọi mạng).
 
+Bộ [OSS film toolkit](docs/oss-film-toolkit.md) bổ sung QA media offline,
+xuất timeline OTIO và adapter khẩu hình Rhubarb tùy chọn. Đọc [skill](skills/film-production-oss/SKILL.md) trước khi dùng.
+
 Các mục ghi phiên bản dưới đây là lịch sử cải tiến, không phải các ứng dụng
 độc lập cần cài thêm.
 

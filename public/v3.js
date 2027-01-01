@@ -77,7 +77,7 @@ function render(){
     if(JSON.stringify(j.dialogueTrack??null)===JSON.stringify(e.dialogueTrack??null)&&e.shots.every((x,i)=>x.versions.at(-1)?.id===j.versions?.[i]?.versionId&&x.versions.at(-1)?.status==='approved'))card.append(button('Duyệt final',()=>{if(!confirm('Xác nhận đã xem bản phim, kiểm quyền sử dụng và nhãn AI?'))return false;return op('approve_final',{episodeId:e.id,jobId:j.id,confirmed:true,rights:true,aiLabel:true});}));
    }}
   }
-  if(e.final){card.append(download(e.final.assetId),button('Tải hồ sơ bàn giao',async()=>{const r=await api('/api/v3/delivery/'+e.id);saveText('delivery-'+e.id+'.json',JSON.stringify(r,null,2),'application/json');}));if(e.productionPlan?.captions.length)card.append(button('Tải phụ đề SRT',async()=>{const r=await api('/api/v3/delivery/'+e.id);saveText('captions-'+e.id+'.srt',r.subtitlesSrt,'text/plain;charset=utf-8');}));}
+  if(e.final){card.append(button('Tải timeline hậu kỳ (OTIO handoff)',async()=>{const r=await api('/api/v3/editorial/'+e.id);saveText('editorial-'+e.id+'.json',JSON.stringify(r,null,2),'application/json');}),download(e.final.assetId),button('Tải hồ sơ bàn giao',async()=>{const r=await api('/api/v3/delivery/'+e.id);saveText('delivery-'+e.id+'.json',JSON.stringify(r,null,2),'application/json');}));if(e.productionPlan?.captions.length)card.append(button('Tải phụ đề SRT',async()=>{const r=await api('/api/v3/delivery/'+e.id);saveText('captions-'+e.id+'.srt',r.subtitlesSrt,'text/plain;charset=utf-8');}));}
  }
 }
 async function refresh(){[state,{pipelines}]=await Promise.all([api('/api/v3/state'),api('/api/v3/pipelines')]);render();}
